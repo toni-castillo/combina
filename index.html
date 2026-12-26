@@ -1,0 +1,2105 @@
+<!doctype html>
+<!-- © 2026 Toni · Todos los derechos reservados. Ver LICENSE. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Combina</title>
+<meta name="description" content="Asesor de estilismo masculino: comprueba si un conjunto combina o deja que te proponga uno.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#eef0f1">
+<meta name="color-scheme" content="only light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+/* Interfaz neutra a propósito: el único color intenso en pantalla es el de la ropa.
+   Solo tema claro, para que Chrome no altere los colores de las prendas. */
+:root {
+  color-scheme: only light;
+  --bg: #eef0f1; --surface: #fff; --stage: #dcdfe1; --ink: #151c28; --soft: #566070;
+  --line: #d3d7dc; --good: #17694a; --mid: #8a5700; --bad: #ad2f27;
+  --r: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 400 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+}
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #2d63d8; outline-offset: 2px; }
+svg { display: block; width: 100%; height: 100%; }
+h1, h2, h3 { line-height: 1.2; }
+h2 { font-size: 17px; letter-spacing: -.01em; }
+
+.app { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+header { padding: calc(14px + env(safe-area-inset-top)) 0 10px; }
+h1 { font-size: 25px; font-weight: 850; letter-spacing: -.045em; margin-bottom: 12px; }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; background: var(--stage); padding: 3px; border-radius: var(--r); }
+.seg button { min-height: 42px; border-radius: 11px; font-weight: 650; padding: 4px 8px; color: var(--soft); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+.context { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 8px; margin: 2px 0 10px; }
+.context select { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); padding: 0 10px; font-weight: 600; }
+.context .seg button { font-size: 13.5px; padding: 4px 2px; }
+.palette { display: flex; align-items: center; gap: 10px; margin: -2px 0 10px; }
+.palette span { font-weight: 650; font-size: 14px; }
+.palette select { flex: 1; min-width: 0; min-height: 44px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); padding: 0 10px; font-weight: 600; }
+.blocked { display: grid; gap: 10px; margin: 0 0 10px; }
+
+/* ---------- Escenario: las prendas extendidas ---------- */
+.stage { position: relative; background: var(--stage); border-radius: 22px; padding: 12px 10px 14px; }
+.stage-head { display: flex; align-items: center; gap: 12px; padding: 0 4px 6px; min-height: 58px; }
+.score { font-size: 54px; line-height: 1; font-weight: 850; letter-spacing: -.055em; font-variant-numeric: tabular-nums; min-width: 1.75em; }
+.verdict { font-weight: 750; font-size: 17px; line-height: 1.2; }
+.verdict small { display: block; font-weight: 500; font-size: 12.5px; color: var(--soft); }
+.good { color: var(--good); } .mid { color: var(--mid); } .bad { color: var(--bad); }
+.bump { animation: bump .35s ease-out; }
+@keyframes bump { 40% { transform: scale(1.13); } }
+
+.warn { display: flex; align-items: center; gap: 10px; background: #fff0c2; border: 2px solid #c98a00; border-radius: var(--r); padding: 10px 10px 10px 13px; margin-bottom: 10px; }
+.warn p { flex: 1; min-width: 0; font-size: 14.5px; }
+.warn b, .warn span { display: block; }
+.warn span { font-size: 13px; color: #5a4300; margin-top: 2px; }
+.warn .btn { flex: none; min-height: 44px; padding: 8px 13px; font-size: 14px; }
+.torso { display: flex; justify-content: center; align-items: flex-start; }
+.torso .piece { width: 41%; max-width: 168px; aspect-ratio: 120 / 148; }
+.torso .piece + .piece { margin-left: -5%; }
+.torso .piece:only-child { width: 50%; max-width: 190px; }
+.lower { display: flex; justify-content: center; align-items: center; gap: 4%; margin-top: 4px; }
+.lower > .piece { width: 35%; max-width: 150px; aspect-ratio: 92 / 150; }
+.side { width: 54%; max-width: 230px; display: flex; flex-direction: column; gap: 8px; }
+.side .shoe { width: 100%; aspect-ratio: 120 / 62; }
+.extras { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.extras .piece { width: 32%; aspect-ratio: 5 / 4; }
+.extras .piece:first-child:nth-last-child(-n+2), .extras .piece:first-child:nth-last-child(-n+2) ~ .piece { width: 47%; }
+.piece { display: block; padding: 2px; border-radius: 12px; filter: drop-shadow(0 3px 3px rgba(20, 28, 40, .18)); }
+.piece:active { transform: scale(.97); }
+
+/* ---------- Lista de prendas ---------- */
+.items { list-style: none; background: var(--surface); border-radius: var(--r); margin-top: 10px; overflow: hidden; }
+.items li { display: flex; align-items: stretch; }
+.items li + li { border-top: 1px solid var(--line); }
+.row { flex: 1; display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 12px; min-height: 58px; min-width: 0; }
+.row b { display: block; font-weight: 650; }
+.row span span { display: block; font-size: 13px; color: var(--soft); }
+.dot { width: 30px; height: 30px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.22); }
+.row .edit { margin-left: auto; font-size: 13px; font-weight: 650; color: var(--soft); }
+.icon { width: 54px; flex: none; display: grid; place-items: center; border-left: 1px solid var(--line); color: var(--soft); }
+.icon svg { width: 21px; height: 21px; }
+.icon[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+.adds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { min-height: 40px; padding: 6px 13px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); font-weight: 550; font-size: 14px; }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.chip.off { text-decoration: line-through; color: var(--soft); background: transparent; }
+#f-types .chip[aria-pressed="true"] { background: var(--stage); border-color: var(--stage); color: var(--ink); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 10px 18px; border-radius: var(--r); background: var(--ink); color: #fff; font-weight: 700; }
+.btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.actions { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-top: 10px; }
+
+section.block { margin-top: 22px; }
+section.block > h2 { margin-bottom: 8px; }
+.hint { color: var(--soft); font-size: 13.5px; }
+.notice { background: #fff4d6; border-radius: var(--r); padding: 12px 14px; margin-top: 10px; }
+
+.bars { background: var(--surface); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 9px; }
+.bar { display: grid; grid-template-columns: 98px 1fr 30px; align-items: center; gap: 10px; font-size: 14px; }
+.track { height: 7px; border-radius: 9px; background: var(--bg); overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: 9px; background: currentColor; transition: width .25s; }
+.bar output { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bar.flag { grid-template-columns: 98px 1fr auto; }
+.bar.flag output { font-size: 13px; white-space: nowrap; color: #6e4b00; }
+
+.reasons { list-style: none; background: var(--surface); border-radius: var(--r); margin-top: 8px; }
+.reasons li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; padding: 11px 14px; font-size: 14.5px; }
+.reasons li + li { border-top: 1px solid var(--line); }
+.mark { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px; line-height: 1; background: var(--good); }
+.mark.bad { background: var(--bad); color: #fff; } .mark.mid { background: var(--mid); color: #fff; }
+
+.tips { display: grid; gap: 8px; }
+.tip { display: flex; gap: 12px; align-items: center; background: var(--surface); border-radius: var(--r); padding: 12px 12px 12px 14px; }
+.tip div { flex: 1; } .tip b { display: block; } .tip span { font-size: 13px; color: var(--soft); display: block; }
+.tip .btn { min-height: 44px; padding: 8px 13px; flex: none; font-size: 14px; }
+
+details.fold { margin-top: 22px; background: var(--surface); border-radius: var(--r); }
+details.fold > summary { cursor: pointer; padding: 15px 14px; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: "+"; font-size: 21px; line-height: 1; color: var(--soft); }
+details.fold[open] > summary::after { content: "\2212"; }
+.fold-body { padding: 0 14px 16px; display: grid; gap: 18px; }
+.fold-body h3 { font-size: 14px; margin-bottom: 7px; }
+.fold-body .seg { background: var(--bg); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; }
+.sw { aspect-ratio: 1; width: 100%; max-width: 52px; justify-self: center; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); position: relative; }
+.sw[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 2px; }
+.sw[aria-pressed="true"]::after { content: "\2713"; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.custom { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-weight: 600; font-size: 14px; }
+.custom input { width: 58px; height: 44px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+
+/* ---------- Hoja de edición ---------- */
+dialog { border: 0; padding: 0; color: var(--ink); background: var(--surface); width: 100%; max-width: 520px; max-height: 88vh; max-height: 88dvh; margin: auto auto 0; border-radius: 22px 22px 0 0; overflow: hidden; }
+dialog[open] { display: flex; flex-direction: column; animation: up .2s ease-out; }
+@keyframes up { from { transform: translateY(30px); } }
+dialog::backdrop { background: rgba(15, 20, 30, .45); }
+.sheet-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.thumb { width: 66px; height: 66px; flex: none; background: var(--stage); border-radius: 12px; padding: 5px; }
+.sheet-head h2 { flex: 1; min-width: 0; }
+.live { text-align: right; line-height: 1.05; }
+.live b { display: block; font-size: 30px; font-weight: 850; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.live small { font-size: 11.5px; color: var(--soft); }
+.sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 18px; display: grid; gap: 18px; flex: 1; min-height: 0; }
+.sheet-body h3 { font-size: 14px; margin-bottom: 8px; }
+.types { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.type { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 4px; border-radius: 12px; background: var(--bg); font-size: 12px; line-height: 1.2; text-align: center; border: 2px solid transparent; }
+.type i { width: 52px; height: 48px; display: block; }
+.type[aria-pressed="true"] { border-color: var(--ink); background: var(--stage); font-weight: 700; }
+.sheet-foot { display: flex; gap: 8px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.sheet-foot .btn:last-child { flex: 1; }
+
+/* ---------- Con lo que tengo ---------- */
+.btn:disabled { opacity: .45; cursor: default; }
+.source { margin: 0 0 8px; }
+.own-bar { margin: 0 0 10px; grid-template-columns: 1fr 1fr; }
+.empty { background: var(--surface); border-radius: 22px; padding: 22px 18px; display: grid; gap: 12px; margin-bottom: 10px; }
+.notice + .layout, .own-bar + .notice { margin-top: 10px; }
+#own-note { margin: 0 0 10px; }
+#own-list h3 { font-size: 14px; margin-top: 14px; }
+#own-list .items { margin-top: 7px; }
+#own-list .row { cursor: default; }
+.tag { display: inline-block; margin-top: 3px; font-style: normal; font-size: 12px; font-weight: 650; background: #fff4d6; color: #6b4300; border-radius: 6px; padding: 1px 7px; }
+
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom)); background: var(--ink); color: #fff; border-radius: 99px; padding: 8px 8px 8px 18px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.25); z-index: 5; white-space: nowrap; }
+.toast button { min-height: 36px; padding: 4px 14px; border-radius: 99px; background: #fff; color: var(--ink); font-weight: 700; }
+footer { margin-top: 28px; text-align: center; color: var(--soft); font-size: 12.5px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (min-width: 820px) {
+  header { display: flex; align-items: center; justify-content: space-between; }
+  h1 { margin: 0; font-size: 30px; }
+  header .seg { width: 420px; }
+  .context, .source, .own-bar, .empty, .palette, .blocked { max-width: 640px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .layout > div > section.block:first-child, .layout > div > details.fold:first-child { margin-top: 0; }
+  dialog { margin: auto; border-radius: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Combina</h1>
+    <nav id="modes" class="seg" aria-label="Modo"></nav>
+  </header>
+
+  <main>
+    <div id="source" class="seg source" role="group" aria-label="Prendas que usar" hidden></div>
+    <div class="context">
+      <label><span class="sr">Ocasión</span><select id="occasion"></select></label>
+      <div id="temps" class="seg" role="group" aria-label="Temperatura"></div>
+    </div>
+
+    <label class="palette"><span>Paleta</span><select id="palette"></select></label>
+
+    <section id="wanted" class="block" style="margin:0 0 10px" aria-label="Prendas que quiero llevar" hidden>
+      <div id="wanted-chips" class="chips"></div>
+    </section>
+
+    <p id="error" class="notice" role="alert" hidden></p>
+    <div id="blocked" class="notice blocked" role="alert" hidden>
+      <p id="blocked-text"></p>
+      <button type="button" class="btn" data-act="palette-all">Cambiar a «Todos»</button>
+    </div>
+
+    <div id="own-bar" class="actions own-bar" hidden>
+      <button type="button" class="btn ghost" data-act="own-add">+ Añadir prendas</button>
+      <button type="button" id="own-count" class="btn ghost" data-act="own-see"></button>
+    </div>
+    <div id="own-empty" class="empty" hidden>
+      <h2>Dime qué tienes</h2>
+      <p>Añade tus prendas por tipo y color. Con un par de partes de arriba, un pantalón y tu calzado ya puedo proponerte conjuntos.</p>
+      <button type="button" class="btn" data-act="own-add">Añadir prendas</button>
+    </div>
+    <p id="own-note" class="notice" role="status" hidden></p>
+
+    <div class="layout">
+      <div>
+        <div id="result">
+          <div class="stage">
+            <div class="stage-head" aria-live="polite">
+              <output id="score" class="score"></output>
+              <p id="verdict" class="verdict"></p>
+            </div>
+            <div id="warn" class="warn" role="status" hidden>
+              <p><b id="warn-text"></b><span id="warn-help"></span></p>
+              <button type="button" id="fix" class="btn" data-act="fix">Añadir</button>
+            </div>
+            <div id="stage"></div>
+          </div>
+        </div>
+        <div id="actions" class="actions" hidden>
+          <button type="button" id="another" class="btn" data-act="another">Otra propuesta</button>
+          <button type="button" id="use" class="btn ghost" data-act="use">Retocar</button>
+        </div>
+        <ul id="items" class="items" aria-label="Prendas del conjunto"></ul>
+        <div id="adds" class="adds"></div>
+      </div>
+
+      <div>
+        <div id="detail">
+          <section id="palette-block" class="block">
+            <h2>Fuera de tu paleta</h2>
+            <div id="swaps" class="tips"></div>
+          </section>
+          <section id="tips-block" class="block">
+            <h2>Cómo mejorarlo</h2>
+            <div id="tips" class="tips"></div>
+          </section>
+          <section class="block">
+            <h2>Por qué esta nota</h2>
+            <div id="bars" class="bars"></div>
+            <ul id="reasons" class="reasons"></ul>
+          </section>
+        </div>
+
+        <section id="own-block" class="block" hidden>
+          <h2 id="own-title"></h2>
+          <p class="hint">El candado obliga a llevar esa prenda. La lista se guarda en este dispositivo.</p>
+          <div id="own-list"></div>
+          <div class="actions">
+            <button type="button" class="btn" data-act="own-add">+ Añadir prendas</button>
+            <button type="button" id="own-clear" class="btn ghost" data-act="own-clear">Vaciar</button>
+          </div>
+        </section>
+
+        <details id="options" class="fold">
+          <summary><span id="options-title">Opciones avanzadas</span></summary>
+          <div class="fold-body">
+            <div>
+              <h3>Estilo</h3>
+              <div id="styles" class="seg" role="group" aria-label="Estilo"></div>
+            </div>
+            <div id="filters" class="fold-body" style="padding:0" hidden>
+              <div id="f-colors-block">
+                <h3>Colores permitidos</h3>
+                <div id="f-colors" class="swatches"></div>
+                <div class="custom">
+                  <input type="color" id="f-custom" value="#2a7f8f" aria-label="Color personalizado">
+                  <button type="button" id="f-custom-add" class="chip">Añadir este color</button>
+                </div>
+                <p id="f-colors-hint" class="hint" style="margin-top:8px"></p>
+              </div>
+              <div><h3>Capa intermedia</h3><div id="f-mid" class="seg" role="group" aria-label="Capa intermedia"></div></div>
+              <div><h3>Prenda exterior</h3><div id="f-outer" class="seg" role="group" aria-label="Prenda exterior"></div></div>
+              <div class="only-any"><h3>Estampados</h3><div id="f-patterns" class="seg" role="group" aria-label="Estampados"></div></div>
+              <div><h3>Complementos</h3><div id="f-accessories" class="seg" role="group" aria-label="Complementos"></div></div>
+              <p class="hint only-any">Toca una prenda para descartarla. Las prendas fijas se respetan siempre, aunque no pasen los filtros.</p>
+              <div id="f-types" class="fold-body only-any" style="padding:0"></div>
+              <button type="button" class="btn ghost" data-act="f-clear">Borrar filtros</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </main>
+  <footer><p>Las reglas de estilo orientan, no obligan.</p><p id="version"></p><p>© 2026 Toni · Todos los derechos reservados</p></footer>
+</div>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-head">
+    <div id="thumb" class="thumb"></div>
+    <h2><span id="sheet-title"></span><span id="sheet-sub" class="hint" style="display:block;font-weight:500"></span></h2>
+    <p id="live" class="live" aria-live="polite"><b id="live-score"></b><small>nota</small></p>
+  </div>
+  <div class="sheet-body">
+    <div id="slot-pick"><h3 id="slot-title"></h3><div id="slot-chips" class="chips"></div></div>
+    <div><h3>Prenda</h3><div id="types" class="types"></div></div>
+    <div>
+      <h3 id="color-title">Color</h3>
+      <div id="colors" class="swatches"></div>
+      <label class="custom"><input type="color" id="custom"> <span id="custom-label">Otro color</span></label>
+    </div>
+    <div id="pattern-block"><h3>Estampado</h3><div id="patterns" class="seg" role="group" aria-label="Estampado"></div></div>
+    <div id="color2-block">
+      <h3>Segundo color del estampado</h3>
+      <div id="colors2" class="swatches"></div>
+      <label class="custom"><input type="color" id="custom2"> Otro color</label>
+    </div>
+  </div>
+  <div class="sheet-foot">
+    <button type="button" id="remove" class="btn ghost" data-act="remove">Quitar</button>
+    <button type="button" id="close" class="btn ghost" data-act="cancel">Cerrar</button>
+    <button type="button" id="done" class="btn" data-act="done">Listo</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden><span id="toast-text"></span><button type="button" id="undo">Deshacer</button></div>
+<noscript><p style="padding:24px">Combina necesita JavaScript.</p></noscript>
+
+<script id="motor">
+/* © 2026 Toni · Todos los derechos reservados. Ver LICENSE. */
+/* =====================================================================
+   MOTOR DE REGLAS DE COMBINA
+   JavaScript puro, sin DOM ni dependencias. Se puede copiar tal cual a
+   otro proyecto: expone `CombinaEngine` (navegador) o module.exports.
+
+   API
+     evaluate(outfit, ctx)        -> { total, verdict, level, categories, findings }
+     suggest(outfit, ctx, opts)   -> [ { text, why, outfit, total, delta } ]
+     generate(ctx, opts)          -> { outfits: [ { outfit, result } ], error, blocked }
+     offPalette(outfit, ctx, palette)   -> { slot: 'color' | 'acento' }
+     alternatives(outfit, ctx, palette) -> un cambio por cada prenda fuera de la paleta
+     warning(outfit, ctx)               -> { id, level, text, slots? } | null  (no puntúa)
+                                           lo que falta con frío o lo que sobra con calor y templado
+     addLayer(outfit, ctx, opts)        -> la mejor prenda para resolver el aviso de frío, o null
+     removeSurplus(outfit, ctx)         -> { outfit, slots, total, before } | null
+     opts.palette = 'todos' | 'capsula' | 'acentos' limita generador y sugerencias.
+     La paleta nunca cambia la puntuación.
+     opts.wardrobe = [ prenda ] limita generador y sugerencias a las prendas del usuario.
+     Solo si no tiene ninguna parte de arriba, pantalón o calzado se completa con el catálogo.
+
+   outfit = { slot: { type, color:'#rrggbb', pattern:'liso'|'rayas'|'cuadros', color2 } }
+   ctx    = { occasion, temp, style }
+   ===================================================================== */
+(function (root) {
+  'use strict';
+
+  /* ---------- 1. Colores ---------- */
+  const COLORS = [
+    ['blanco', 'Blanco', '#f6f6f3'], ['crudo', 'Crudo', '#ebe3cf'],
+    ['grisclaro', 'Gris claro', '#bfc3c7'], ['gris', 'Gris', '#80858b'],
+    ['marengo', 'Gris marengo', '#45494f'], ['negro', 'Negro', '#17181a'],
+    ['marino', 'Azul marino', '#1f2a44'], ['azul', 'Azul', '#2f62ae'],
+    ['celeste', 'Azul claro', '#adc8e8'], ['vaquero', 'Azul vaquero', '#4d6b8c'],
+    ['vaqueroosc', 'Vaquero oscuro', '#2b3a52'], ['beige', 'Beige', '#cdb999'],
+    ['camel', 'Camel', '#b08455'], ['marron', 'Marrón', '#6f4c33'],
+    ['chocolate', 'Marrón oscuro', '#3f2c21'], ['oliva', 'Verde oliva', '#66673c'],
+    ['salvia', 'Verde salvia', '#9dae95'], ['botella', 'Verde botella', '#1f4d3a'],
+    ['verde', 'Verde', '#3a9150'], ['burdeos', 'Burdeos', '#6e2032'],
+    ['rojo', 'Rojo', '#c4342b'], ['teja', 'Teja', '#b25738'],
+    ['naranja', 'Naranja', '#e0701f'], ['mostaza', 'Mostaza', '#c89a2c'],
+    ['amarillo', 'Amarillo', '#efce3a'], ['rosa', 'Rosa', '#e5aab3'],
+    ['morado', 'Morado', '#6c5390']
+  ].map(([id, name, hex]) => ({ id, name, hex }));
+  const HEX = Object.fromEntries(COLORS.map(c => [c.id, c.hex]));
+
+  const cache = new Map();
+  function oklch(hex) {
+    let v = cache.get(hex);
+    if (v) return v;
+    const n = parseInt(hex.slice(1), 16);
+    const lin = x => { x /= 255; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
+    const r = lin(n >> 16 & 255), g = lin(n >> 8 & 255), b = lin(n & 255);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+    const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+    const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+    v = { L, A, B, C: Math.hypot(A, B), h: (Math.atan2(B, A) * 180 / Math.PI + 360) % 360 };
+    cache.set(hex, v);
+    return v;
+  }
+  const dist = (a, b) => { const x = oklch(a), y = oklch(b); return Math.hypot(x.L - y.L, x.A - y.A, x.B - y.B); };
+  const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+
+  function nearest(hex) {
+    let best = COLORS[0], bd = Infinity;
+    for (const c of COLORS) { const d = dist(hex, c.hex); if (d < bd) { bd = d; best = c; } }
+    return { color: best, d: bd };
+  }
+  function colorName(hex) {
+    const { color, d } = nearest(hex);
+    if (d < 0.012) return color.name;
+    /* Al nombrar un color personalizado pesa más el tono que la claridad: un azul no debe llamarse gris. */
+    const x = oklch(hex);
+    const far = c => { const y = oklch(c.hex); return Math.hypot((x.L - y.L) * 0.5, (x.A - y.A) * 2, (x.B - y.B) * 2); };
+    const like = COLORS.reduce((a, b) => far(a) <= far(b) ? a : b);
+    return 'tono próximo a ' + like.name.toLowerCase();
+  }
+
+  /* Clasifica cualquier hex (también personalizados).
+     fam: familia de neutro, o null si es un color protagonista. */
+  const profiles = new Map();
+  function profile(hex) {
+    let p = profiles.get(hex);
+    if (p) return p;
+    const { L, C, h } = oklch(hex);
+    let fam = null;
+    if (C < 0.028 || L < 0.24 && C < 0.05) fam = L > 0.85 ? 'blanco' : L < 0.3 ? 'negro' : 'gris';
+    else if (L > 0.88 && C < 0.05) fam = 'blanco';
+    else if (h >= 225 && h <= 290 && L < 0.4 && C < 0.11) fam = 'marino';
+    else if (h >= 225 && h <= 285 && C < 0.095) fam = L >= 0.72 ? 'celeste' : 'vaquero';
+    else if (h >= 35 && h <= 100 && C < 0.102) fam = 'tierra';
+    else if (h > 90 && h <= 135 && C < 0.085 && L < 0.66) fam = 'oliva';
+    const n = nearest(hex);
+    p = {
+      L, C, h, fam, id: n.d < 0.045 ? n.color.id : null,
+      accent: fam === null, vivid: fam === null && C >= 0.12 && L > 0.45,
+      soft: fam === null && (C < 0.1 || L < 0.42)
+    };
+    profiles.set(hex, p);
+    return p;
+  }
+
+  /* ---------- 2. Catálogo de prendas ---------- */
+  const SLOTS = [
+    { id: 'top', name: 'Parte de arriba', required: true },
+    { id: 'mid', name: 'Capa intermedia' },
+    { id: 'outer', name: 'Prenda exterior' },
+    { id: 'bottom', name: 'Pantalón', required: true },
+    { id: 'shoes', name: 'Calzado', required: true },
+    { id: 'belt', name: 'Cinturón', accessory: true },
+    { id: 'socks', name: 'Calcetines', accessory: true },
+    { id: 'tie', name: 'Corbata', accessory: true },
+    { id: 'pocket', name: 'Pañuelo de bolsillo', accessory: true },
+    { id: 'scarf', name: 'Bufanda', accessory: true },
+    { id: 'head', name: 'Gorra o gorro', accessory: true },
+    { id: 'bag', name: 'Mochila', accessory: true }
+  ];
+  const SLOT = Object.fromEntries(SLOTS.map(s => [s.id, s]));
+  const CORE = ['top', 'mid', 'outer', 'bottom', 'shoes'];
+  const REMOVABLE = ['outer', 'mid', 'scarf', 'head']; /* se quitan sin cambiar de conjunto */
+
+  const BASICS = 'blanco grisclaro gris marengo negro marino';
+  /* f: formalidad 0-5 (null = no influye). w: penalización con [calor, templado, frío].
+     p: estampados admitidos. c: colores habituales (los que usa el generador). */
+  const TYPES = {};
+  function T(slot, id, name, art, f, w, c, o) {
+    TYPES[id] = Object.assign({ id, slot, name, art, f, w, c: c.split(' '), p: ['liso'], sport: false, plural: /^(los|las) /.test(art) }, o);
+  }
+  const P3 = ['liso', 'rayas', 'cuadros'], PR = ['liso', 'rayas'], PC = ['liso', 'cuadros'];
+  T('top', 'camiseta', 'Camiseta', 'la camiseta', 1.5, [0, 0, 0], BASICS + ' crudo oliva burdeos botella celeste salvia teja mostaza azul rojo', { p: PR, sport: true });
+  T('top', 'polo', 'Polo', 'el polo', 2.6, [0, 0, 8], BASICS + ' celeste botella burdeos salvia rosa azul', { p: PR });
+  T('top', 'camisa', 'Camisa', 'la camisa', 3.7, [0, 0, 0], 'blanco celeste rosa grisclaro marino crudo salvia negro', { p: P3 });
+  T('top', 'camisavaquera', 'Camisa vaquera', 'la camisa vaquera', 2.4, [10, 0, 0], 'vaquero vaqueroosc celeste negro');
+  T('top', 'cuelloalto', 'Cuello alto', 'el jersey de cuello alto', 3.4, [60, 12, 0], 'negro marino marengo crudo camel burdeos botella');
+
+  T('mid', 'jersey', 'Jersey', 'el jersey', 3, [35, 0, 0], 'marino gris marengo crudo camel burdeos botella oliva negro mostaza', { p: P3.slice(0, 2) });
+  T('mid', 'jerseypico', 'Jersey de pico', 'el jersey de pico', 3.5, [35, 0, 0], 'marino gris marengo burdeos botella camel negro');
+  T('mid', 'cardigan', 'Cárdigan', 'el cárdigan', 3.1, [30, 0, 0], 'marino gris marengo crudo camel oliva burdeos');
+  T('mid', 'sudadera', 'Sudadera', 'la sudadera', 1.4, [35, 0, 0], 'gris grisclaro negro marino crudo oliva botella burdeos', { sport: true, p: PR });
+  T('mid', 'capucha', 'Sudadera con capucha', 'la sudadera con capucha', 1.1, [38, 0, 0], 'gris grisclaro negro marino crudo oliva marengo', { sport: true });
+  T('mid', 'chalecopunto', 'Chaleco de punto', 'el chaleco de punto', 3.8, [30, 0, 0], 'marino gris marengo camel burdeos botella');
+  T('mid', 'chaleco', 'Chaleco acolchado', 'el chaleco acolchado', 2.1, [40, 0, 0], 'marino negro oliva marengo camel');
+  T('mid', 'sobrecamisa', 'Sobrecamisa', 'la sobrecamisa', 2.4, [28, 0, 5], 'oliva marino marengo camel marron negro crudo', { p: PC });
+
+  T('outer', 'americana', 'Americana', 'la americana', 4.2, [14, 0, 8], 'marino gris marengo negro beige marron oliva', { p: P3 });
+  T('outer', 'cazadoravaquera', 'Cazadora vaquera', 'la cazadora vaquera', 2, [45, 0, 18], 'vaquero vaqueroosc celeste negro');
+  T('outer', 'cazadorapiel', 'Cazadora de piel', 'la cazadora de piel', 2.3, [55, 0, 12], 'negro chocolate marron camel');
+  T('outer', 'bomber', 'Bomber', 'la cazadora bomber', 2, [45, 0, 12], 'negro marino oliva marengo camel');
+  T('outer', 'acolchado', 'Plumífero', 'el plumífero', 2, [70, 25, 0], 'negro marino oliva marengo burdeos mostaza', { sport: true });
+  T('outer', 'abrigo', 'Abrigo de paño', 'el abrigo de paño', 4, [70, 20, 0], 'marino camel marengo gris negro marron', { p: PC });
+  T('outer', 'gabardina', 'Gabardina', 'la gabardina', 3.9, [55, 0, 8], 'beige camel marino oliva negro');
+  T('outer', 'parka', 'Parka', 'la parka', 1.8, [65, 15, 0], 'oliva marino negro marengo beige');
+
+  T('bottom', 'vaqueros', 'Vaqueros', 'los vaqueros', 2.3, [8, 0, 0], 'vaquero vaqueroosc negro gris celeste');
+  T('bottom', 'chinos', 'Chinos', 'los chinos', 3.1, [0, 0, 0], 'beige marino oliva marengo camel crudo negro gris marron', { p: PC });
+  T('bottom', 'vestir', 'Pantalón de vestir', 'el pantalón de vestir', 4.5, [6, 0, 0], 'marino gris marengo negro beige', { p: P3 });
+  T('bottom', 'cargo', 'Pantalón cargo', 'el pantalón cargo', 1.6, [6, 0, 0], 'oliva negro beige marengo');
+  T('bottom', 'jogger', 'Jogger', 'el jogger', 1, [10, 0, 0], 'gris negro marino marengo oliva', { sport: true });
+  T('bottom', 'bermudas', 'Bermudas', 'las bermudas', 1.9, [0, 14, 60], 'beige marino oliva crudo grisclaro celeste vaquero', { p: P3 });
+  T('bottom', 'shorts', 'Pantalón corto de deporte', 'el pantalón corto de deporte', 0.8, [0, 14, 55], 'negro marino gris marengo', { sport: true });
+
+  T('shoes', 'zapatillas', 'Zapatillas urbanas', 'las zapatillas urbanas', 2.1, [0, 0, 4], 'blanco crudo negro marino gris beige');
+  T('shoes', 'deportivas', 'Deportivas', 'las deportivas', 1, [0, 0, 6], 'negro blanco gris marino grisclaro', { sport: true });
+  T('shoes', 'chelsea', 'Botines Chelsea', 'los botines Chelsea', 3.4, [30, 0, 0], 'chocolate marron negro camel', { leather: true });
+  T('shoes', 'botas', 'Botas de montaña', 'las botas de montaña', 1.8, [45, 5, 0], 'marron camel chocolate negro', { leather: true });
+  T('shoes', 'mocasines', 'Mocasines', 'los mocasines', 3.5, [0, 0, 14], 'marron chocolate negro camel burdeos', { leather: true });
+  T('shoes', 'zapatos', 'Zapatos de vestir', 'los zapatos de vestir', 4.7, [6, 0, 0], 'negro chocolate marron', { leather: true });
+  T('shoes', 'nauticos', 'Náuticos', 'los náuticos', 2.7, [0, 4, 35], 'marron camel marino chocolate', { leather: true });
+  T('shoes', 'sandalias', 'Sandalias', 'las sandalias', 0.9, [0, 30, 70], 'marron chocolate negro camel');
+
+  T('belt', 'cinturon', 'Cinturón', 'el cinturón', null, [0, 0, 0], 'chocolate marron negro camel', { leather: true });
+  T('socks', 'calcetines', 'Calcetines', 'los calcetines', null, [0, 0, 0], BASICS + ' burdeos botella mostaza oliva beige chocolate', { p: PR, sport: true });
+  T('tie', 'corbata', 'Corbata', 'la corbata', 4.8, [6, 0, 0], 'marino burdeos botella marengo negro marron', { p: P3 });
+  T('pocket', 'panuelo', 'Pañuelo de bolsillo', 'el pañuelo de bolsillo', 4.5, [0, 0, 0], 'blanco celeste burdeos crudo', { p: PR });
+  T('scarf', 'bufanda', 'Bufanda', 'la bufanda', null, [70, 22, 0], 'gris marino camel burdeos marengo crudo botella', { p: P3 });
+  T('head', 'gorra', 'Gorra', 'la gorra', 1, [0, 0, 12], 'negro marino beige oliva blanco', { sport: true });
+  T('head', 'gorro', 'Gorro de punto', 'el gorro de punto', 1.4, [70, 20, 0], 'marino negro gris burdeos mostaza camel', { sport: true });
+  T('bag', 'mochila', 'Mochila', 'la mochila', 1.5, [0, 0, 0], 'negro marino oliva marron gris', { sport: true });
+
+  const PATTERNS = { liso: 'Liso', rayas: 'Rayas', cuadros: 'Cuadros' };
+  const OCCASIONS = {
+    diario: { name: 'Día a día', phrase: 'el día a día', f: 2.2, tol: 1.5 },
+    oficina: { name: 'Oficina', phrase: 'la oficina', f: 3.4, tol: 1.0 },
+    cita: { name: 'Cena o cita', phrase: 'una cena o una cita', f: 3.1, tol: 1.1 },
+    formal: { name: 'Evento formal', phrase: 'un evento formal', f: 4.5, tol: 0.9 },
+    deporte: { name: 'Deporte', phrase: 'hacer deporte', f: 1.0, tol: 0.8 }
+  };
+  const TEMPS = {
+    calor: { name: 'Calor', hint: 'más de 22 °C', i: 0, phrase: 'calor' },
+    templado: { name: 'Templado', hint: '13 a 22 °C', i: 1, phrase: 'tiempo templado' },
+    frio: { name: 'Frío', hint: 'menos de 13 °C', i: 2, phrase: 'frío' }
+  };
+  /* m multiplica las penalizaciones de color; pat, las de estampados; spread: mezcla de formalidad tolerada. */
+  const STYLES = {
+    clasico: { name: 'Clásico', m: 1.3, pat: 1.3, spread: 1.7 },
+    equilibrado: { name: 'Equilibrado', m: 1, pat: 1, spread: 2.0 },
+    atrevido: { name: 'Atrevido', m: 0.6, pat: 0.5, spread: 2.5 }
+  };
+  const DEFAULT_CTX = { occasion: 'diario', temp: 'templado', style: 'equilibrado' };
+
+  function defaultItem(typeId, colorId) {
+    const t = TYPES[typeId];
+    return { type: typeId, color: HEX[colorId || t.c[0]], pattern: 'liso', color2: null };
+  }
+  /* Segundo color del estampado cuando el usuario no elige uno. */
+  const autoColor2 = hex => oklch(hex).L > 0.62 ? HEX.marino : HEX.blanco;
+
+  const isHex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+  /* Descarta todo lo que no encaje con el catálogo (datos guardados antiguos o corruptos). */
+  function sanitize(outfit) {
+    const out = {};
+    for (const s of SLOTS) {
+      const it = outfit && outfit[s.id];
+      if (!it || !Object.prototype.hasOwnProperty.call(TYPES, it.type) || TYPES[it.type].slot !== s.id || !isHex(it.color)) continue;
+      const pattern = TYPES[it.type].p.includes(it.pattern) ? it.pattern : 'liso';
+      out[s.id] = { type: it.type, color: it.color.toLowerCase(), pattern, color2: isHex(it.color2) ? it.color2.toLowerCase() : null };
+    }
+    return out;
+  }
+
+  /* Dos prendas son la misma si coinciden tipo, color y estampado. */
+  const itemKey = i => [i.type, i.color, i.pattern, i.pattern === 'liso' ? '' : i.color2 || autoColor2(i.color)].join('|');
+  /* Lista de prendas del usuario: válidas, sin repetidas. */
+  function sanitizeList(list) {
+    const out = new Map();
+    for (const raw of Array.isArray(list) ? list : []) {
+      const type = raw && Object.prototype.hasOwnProperty.call(TYPES, raw.type) ? TYPES[raw.type] : null;
+      if (!type) continue;
+      const it = sanitize({ [type.slot]: raw })[type.slot];
+      if (it) out.set(itemKey(it), it);
+    }
+    return [...out.values()];
+  }
+  const ofSlot = (list, slot) => list.filter(i => TYPES[i.type].slot === slot);
+
+  /* ---------- Paletas (colores fijos) ---------- */
+  const PALETTES = { todos: 'Todos', capsula: 'Mi cápsula', acentos: 'Mi cápsula + acentos' };
+  const ids = s => s.split(' ').map(id => HEX[id]);
+  const ACCENTS = ids('burdeos botella teja');
+  const GROUP = {
+    chaqueta: 'marino marengo gris', americana: 'marino gris', jersey: 'marino gris beige crudo',
+    camisa: 'blanco celeste marino', polo: 'marino blanco gris', camiseta: 'blanco gris marino',
+    pantalon: 'marino marengo gris camel beige oliva', calzado: 'marron chocolate camel negro',
+    complemento: 'negro marron chocolate marino'
+  };
+  /* Por prenda: grupo, colores extra, admite acento ('informal' = solo en ocasiones informales)
+     y, si algún color admitido queda raro al generar, los que propone el generador. */
+  const CAPSULE = {};
+  function C(types, group, o) {
+    for (const id of types.split(' ')) CAPSULE[id] = Object.assign({ group, extra: '', accent: false, make: null }, o);
+  }
+  C('camiseta', 'camiseta', { accent: true });
+  C('polo', 'polo', { accent: true });
+  C('camisa', 'camisa', { accent: 'informal' });
+  C('camisavaquera', 'camisa', { extra: 'vaquero vaqueroosc', make: 'vaquero vaqueroosc celeste' });
+  C('cuelloalto jersey jerseypico cardigan chalecopunto', 'jersey', { accent: true });
+  C('sudadera capucha', 'jersey');
+  C('sobrecamisa chaleco bomber acolchado parka', 'chaqueta');
+  C('americana', 'americana');
+  C('abrigo', 'chaqueta', { extra: 'camel' });
+  C('gabardina', 'chaqueta', { extra: 'beige', make: 'beige marino' });
+  C('cazadorapiel', 'chaqueta', { extra: 'negro marron chocolate', make: 'negro marron chocolate' });
+  C('cazadoravaquera', 'chaqueta', { extra: 'vaquero vaqueroosc', make: 'vaquero vaqueroosc' });
+  C('chinos', 'pantalon');
+  C('vaqueros', 'pantalon', { extra: 'vaquero vaqueroosc negro', make: 'vaquero vaqueroosc negro marengo gris' });
+  C('vestir', 'pantalon', { make: 'marino marengo gris beige' });
+  C('cargo', 'pantalon', { make: 'oliva marengo beige marino' });
+  C('jogger shorts', 'pantalon', { make: 'marino marengo gris' });
+  C('bermudas', 'pantalon', { make: 'marino beige oliva gris' });
+  C('zapatillas', 'calzado', { extra: 'blanco' });
+  C('deportivas', 'calzado', { extra: 'blanco', make: 'blanco negro' });
+  C('chelsea botas mocasines nauticos sandalias', 'calzado');
+  C('zapatos', 'calzado', { make: 'negro marron chocolate' });
+  C('cinturon calcetines corbata panuelo bufanda gorra gorro mochila', 'complemento', { accent: true });
+
+  const takesAccent = (rule, occasion) => rule.accent === true || rule.accent === 'informal' && (occasion === 'diario' || occasion === 'cita');
+  /* Colores admitidos para una prenda (o, con `make`, los que usa el generador). */
+  function paletteColours(typeId, palette, occasion, make) {
+    const rule = CAPSULE[typeId];
+    const base = make && rule.make ? ids(rule.make) : ids(`${GROUP[rule.group]} ${rule.extra}`.trim());
+    return palette === 'acentos' && takesAccent(rule, occasion) ? base.concat(ACCENTS) : base;
+  }
+  /* El color de paleta al que equivale `hex`: el mismo o un tono personalizado casi idéntico. */
+  function match(hex, list) {
+    if (list.includes(hex)) return hex;
+    if (COLORS.some(c => c.hex === hex)) return null;
+    return list.find(c => dist(c, hex) < 0.04) || null;
+  }
+  /* Prendas fuera de la paleta. `first` son las que mandan al contar el único color de acento. */
+  function offPalette(outfit, ctx, palette, first) {
+    const out = {};
+    if (!palette || palette === 'todos') return out;
+    const occasion = (ctx && ctx.occasion) || DEFAULT_CTX.occasion;
+    const order = SLOTS.map(s => s.id).filter(s => outfit[s]);
+    if (first) order.sort((a, b) => (first[b] ? 1 : 0) - (first[a] ? 1 : 0));
+    let accent = null;
+    for (const slot of order) {
+      const it = outfit[slot];
+      const found = match(it.color, paletteColours(it.type, palette, occasion));
+      const tint = palette === 'acentos' && match(it.color, ACCENTS);
+      if (!found) {
+        out[slot] = 'color';
+        /* Una prenda fijada en un color de acento ya gasta el acento, aunque su tipo no lo admita. */
+        if (tint && first && first[slot] && !accent) accent = tint;
+      } else if (ACCENTS.includes(found)) {
+        if (!accent) accent = found;
+        else if (accent !== found) out[slot] = 'acento';
+      }
+    }
+    return out;
+  }
+
+  /* ---------- 3. Análisis y reglas ---------- */
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+  function analyse(outfit, ctx) {
+    const list = SLOTS.filter(s => outfit[s.id]).map(s => {
+      const it = outfit[s.id], type = TYPES[it.type], p = profile(it.color);
+      return { slot: s.id, it, type, p, core: CORE.includes(s.id), name: type.art, color: colorName(it.color).toLowerCase() };
+    });
+    const by = Object.fromEntries(list.map(x => [x.slot, x]));
+    const a = {
+      list, by, ctx,
+      style: STYLES[ctx.style], occ: OCCASIONS[ctx.occasion], temp: TEMPS[ctx.temp],
+      upper: by.outer || by.mid || by.top
+    };
+    /* Agrupa los colores protagonistas por tono parecido. */
+    a.accents = [];
+    for (const x of list) {
+      if (!x.p.accent) continue;
+      const g = a.accents.find(g => hueGap(g.p.h, x.p.h) <= 24 && dist(g.lead.it.color, x.it.color) < 0.14);
+      if (g) { g.items.push(x); g.core = g.core || x.core; if (x.core && !g.lead.core) { g.lead = x; g.p = x.p; } }
+      else a.accents.push({ p: x.p, lead: x, items: [x], core: x.core });
+    }
+    return a;
+  }
+  const label = x => `${x.name} (${x.color})`;
+  const both = (x, y) => `${label(x)} y ${label(y)}`;
+  const key = x => x.p.fam || x.p.id;
+
+  const CLASSIC_PAIRS = [
+    ['marino', 'tierra'], ['marino', 'blanco'], ['marino', 'gris'], ['marino', 'celeste'], ['marino', 'burdeos'],
+    ['gris', 'burdeos'], ['vaquero', 'blanco'], ['vaquero', 'tierra'], ['celeste', 'tierra'],
+    ['oliva', 'blanco'], ['oliva', 'marino'], ['botella', 'tierra'], ['gris', 'blanco'], ['negro', 'blanco'], ['negro', 'gris']
+  ];
+
+  const classicPair = (x, y) => {
+    const p = key(x), q = key(y);
+    return CLASSIC_PAIRS.find(c => c[0] === p && c[1] === q || c[0] === q && c[1] === p);
+  };
+  const isClassic = (x, y) => !!classicPair(x, y);
+
+  /* Cada regla recibe el análisis `a` y anota con add(id, puntos, texto). */
+  const RULES = {
+    color: [
+      function palette(a, add) {
+        const n = a.accents.length;
+        if (n === 0) add('neutros', 5, 'Base de neutros: todas las prendas se entienden entre sí.');
+        else if (n === 1) add('un-acento', 8, `Un solo color protagonista (${a.accents[0].lead.color}) sobre neutros: destaca sin riesgo.`);
+        else if (n > 2) add('demasiados', -16 * (n - 2) * a.style.m, `Hay ${n} colores llamativos compitiendo. Deja uno o dos y pasa el resto a neutros.`);
+      },
+      function harmony(a, add) {
+        for (let i = 0; i < a.accents.length; i++) for (let j = i + 1; j < a.accents.length; j++) {
+          const g = a.accents[i], k = a.accents[j], x = g.lead, y = k.lead;
+          const d = hueGap(g.p.h, k.p.h), m = a.style.m * (g.core && k.core ? 1 : 0.5), id = `armonia-${x.slot}-${y.slot}`;
+          const loud = g.p.vivid && k.p.vivid;
+          if (d <= 55) {
+            if (loud) add(id, -6 * m, `${cap(both(x, y))} son tonos vecinos, pero los dos muy intensos.`);
+            else add(id, 4, `${cap(both(x, y))} son tonos vecinos y se funden con naturalidad.`);
+          } else if (d < 145) {
+            const soft = g.p.soft && k.p.soft;
+            add(id, -(soft ? 9 : 17) * m, `${cap(both(x, y))} chocan: no son tonos vecinos ni opuestos.`);
+          } else if (loud) add(id, -22 * m, `${cap(both(x, y))} son opuestos e igual de intensos: se disputan la atención.`);
+          else if (Math.max(g.p.C, k.p.C) > 0.14 || !(g.p.soft || k.p.soft)) add(id, -20 * m, `${cap(both(x, y))} son opuestos y uno es muy intenso: el contraste resulta estridente.`);
+          else add(id, a.ctx.style === 'atrevido' ? 4 : -5 * m, `${cap(both(x, y))} son colores opuestos; funcionan mejor si uno ocupa mucho menos.`);
+          if (loud && d > 55) add(id + '-intensos', -9 * m, 'Dos colores muy saturados a la vez resultan estridentes. Suaviza uno.');
+        }
+      },
+      function contrast(a, add) {
+        const u = a.upper, b = a.by.bottom;
+        if (!u || !b) return;
+        const d = dist(u.it.color, b.it.color), dL = Math.abs(u.p.L - b.p.L), m = a.style.m;
+        const related = u.p.fam ? u.p.fam === b.p.fam : b.p.accent && hueGap(u.p.h, b.p.h) < 25;
+        if (d < 0.025) {
+          if (u.type.id === 'americana' && b.type.id === 'vestir' && u.it.pattern === b.it.pattern)
+            add('traje', 8, `La americana y el pantalón en ${u.color} forman un traje.`);
+          else if (u.p.fam === 'vaquero' || u.p.fam === 'celeste')
+            add('doble-vaquero', -18 * m, 'Vaquero arriba y abajo en el mismo tono pesa demasiado: usa dos lavados distintos.');
+          else if (u.p.fam) add('monocromo', a.ctx.style === 'clasico' ? 0 : 3, `Arriba y abajo en ${u.color}: monocromo limpio.`);
+          else add('bloque', -28 * m, `Todo en ${u.color} forma un bloque muy intenso. Lleva una de las dos piezas a un neutro.`);
+        } else if (d < 0.1 && related) {
+          add('casi-iguales', (u.p.fam === 'blanco' ? -7 : -14) * m, `${cap(both(u, b))} son casi iguales pero no del todo, y parece un despiste.`);
+        } else if (dL < 0.1 && !isClassic(u, b)) {
+          add('poco-contraste', -7 * m, `Poco contraste entre ${u.name} y ${b.name}: tienen una luminosidad muy parecida.`);
+        } else if (dL >= 0.25) add('contraste', 5, `Buen contraste entre ${u.name} y ${b.name}: el conjunto se lee con claridad.`);
+      },
+      function awkwardPairs(a, add) {
+        const m = a.style.m, { bottom: b, shoes: s } = a.by, u = a.upper;
+        const dark = (x, y, p, q) => x && y && (x.p.fam === p && y.p.fam === q || x.p.fam === q && y.p.fam === p);
+        if (dark(u, b, 'negro', 'marino')) add('negro-marino', -9 * m, `${cap(both(u, b))} se confunden entre sí. Cambia uno por gris, beige o blanco.`);
+        const brownBlack = (x, y) => x && y && ((x.p.fam === 'negro' && y.p.fam === 'tierra' && y.p.L < 0.55) || (y.p.fam === 'negro' && x.p.fam === 'tierra' && x.p.L < 0.55));
+        if (brownBlack(b, s)) add('negro-marron-pies', -8 * m, `${cap(both(b, s))}: el marrón oscuro con negro queda apagado.`);
+        if (brownBlack(u, b)) add('negro-marron', -6 * m, `${cap(both(u, b))}: el marrón oscuro con negro queda apagado.`);
+      },
+      function classics(a, add) {
+        const seen = new Set(); let n = 0;
+        const core = a.list.filter(x => x.core);
+        for (let i = 0; i < core.length && n < 2; i++) for (let j = i + 1; j < core.length && n < 2; j++) {
+          const hit = classicPair(core[i], core[j]);
+          if (!hit || seen.has(hit.join())) continue;
+          seen.add(hit.join()); n++;
+          add('clasico-' + hit.join('-'), 3, `${cap(core[i].color)} con ${core[j].color} es una pareja que nunca falla.`);
+        }
+      },
+      function loudShoes(a, add) {
+        const s = a.by.shoes;
+        if (s && s.p.vivid && !a.list.some(x => x !== s && x.p.accent && hueGap(x.p.h, s.p.h) <= 24))
+          add('calzado-chillon', -9 * a.style.m, `${cap(label(s))} acapara la mirada. Un calzado neutro equilibra mejor.`);
+      },
+      function belt(a, add) {
+        const { belt: c, shoes: s } = a.by;
+        if (!c || !s || !s.type.leather) return;
+        if (dist(c.it.color, s.it.color) > 0.11) add('cinturon', -10 * a.style.m, `El cinturón (${c.color}) no acompaña a ${label(s)}. Con calzado de piel, igualad el tono.`);
+        else add('cinturon-ok', 3, 'Cinturón y calzado coordinados.');
+      },
+      function socks(a, add) {
+        const { socks: k, shoes: s, bottom: b } = a.by;
+        if (!k || !s || !b) return;
+        if (Math.min(dist(k.it.color, s.it.color), dist(k.it.color, b.it.color)) < 0.14) return;
+        if (a.ctx.style === 'atrevido' && k.p.accent) add('calcetines-ok', 2, 'Los calcetines de color añaden un detalle con intención.');
+        else add('calcetines', (a.ctx.style === 'clasico' ? -7 : -3), `Los calcetines (${k.color}) quedan sueltos: acércalos al color del pantalón o del calzado.`);
+      },
+      function tie(a, add) {
+        const { tie: t, top: s } = a.by;
+        if (!t || !s) return;
+        if (dist(t.it.color, s.it.color) < 0.06) add('corbata', -8 * a.style.m, 'La corbata se pierde sobre una camisa del mismo color.');
+        else if (t.p.L > s.p.L + 0.05) add('corbata', -8 * a.style.m, 'La corbata funciona mejor si es más oscura que la camisa.');
+        else add('corbata-ok', 3, 'La corbata contrasta bien con la camisa.');
+      },
+      function echo(a, add) {
+        const g = a.accents.find(g => g.core && g.items.some(x => !x.core));
+        if (g) add('eco', 4, `El complemento repite el ${g.lead.color} y da unidad al conjunto.`);
+      },
+      function patternColors(a, add) {
+        for (const x of a.list) {
+          if (x.it.pattern === 'liso') continue;
+          const c2 = x.it.color2 || autoColor2(x.it.color), p = profile(c2);
+          const match = a.list.find(y => y !== x && y.core && dist(y.it.color, c2) < 0.05);
+          if (match) add('recoge-' + x.slot, 3, `El estampado de ${x.name} recoge el color de ${match.name}.`);
+          if (p.accent && a.accents.some(g => g.lead !== x && hueGap(g.p.h, p.h) > 55 && hueGap(g.p.h, p.h) < 145))
+            add('estampado-color-' + x.slot, -7 * a.style.m, `El segundo color del estampado de ${x.name} choca con el resto.`);
+          if (p.vivid && x.p.vivid && hueGap(p.h, x.p.h) > 55)
+            add('estampado-chillon-' + x.slot, -8 * a.style.m, `Los dos colores del estampado de ${x.name} son muy intensos.`);
+        }
+      }
+    ],
+
+    formality: [
+      function occasionFit(a, add) {
+        if (a.ctx.occasion === 'deporte') {
+          for (const x of a.list) if (!x.type.sport)
+            add('deporte-' + x.slot, x.core ? -30 : -15, `${cap(x.name)} no ${x.type.plural ? 'sirven' : 'sirve'} para hacer deporte.`);
+          return;
+        }
+        for (const x of a.list) {
+          if (x.type.f === null) continue;
+          const diff = x.type.f - a.occ.f, excess = Math.abs(diff) - a.occ.tol;
+          if (excess <= 0.05) continue;
+          const pts = -excess * (diff < 0 ? 24 : 12) * (x.core ? 1 : 0.6);
+          add('ocasion-' + x.slot, pts, `${cap(x.name)} ${x.type.plural ? 'resultan' : 'resulta'} demasiado ${diff < 0 ? 'informal' + (x.type.plural ? 'es' : '') : 'formal' + (x.type.plural ? 'es' : '')} para ${a.occ.phrase}.`);
+        }
+      },
+      function sportsOnly(a, add) {
+        const b = a.by.bottom;
+        if (b && b.type.id === 'shorts' && a.ctx.occasion !== 'deporte')
+          add('solo-deporte', -30, 'El pantalón corto de deporte es para entrenar; fuera de ahí, mejor unas bermudas.');
+      },
+      function coherence(a, add) {
+        const core = a.list.filter(x => x.core && x.type.f !== null);
+        if (core.length < 2) return;
+        const lo = core.reduce((m, x) => x.type.f < m.type.f ? x : m), hi = core.reduce((m, x) => x.type.f > m.type.f ? x : m);
+        const over = hi.type.f - lo.type.f - a.style.spread;
+        if (over > 0.05) add('mezcla', -over * 24, `${cap(hi.name)} y ${lo.name} pertenecen a registros muy distintos.`);
+      },
+      function formalDetails(a, add) {
+        if (a.ctx.occasion !== 'formal') return;
+        const o = a.by.outer;
+        const coat = o && a.ctx.temp === 'frio' && (o.type.id === 'abrigo' || o.type.id === 'gabardina');
+        if ((!o || o.type.id !== 'americana') && !coat) add('sin-americana', -24, 'Para un evento formal falta una americana.');
+        for (const x of a.list) if (x.core && x.p.vivid) add('vivo-formal-' + x.slot, -10, `${cap(label(x))}: un color tan vivo resta formalidad.`);
+      },
+      function pairings(a, add) {
+        const { top, mid, outer, bottom: b, shoes: s, tie, pocket, belt, socks, head } = a.by;
+        if (tie && (!top || top.type.id !== 'camisa')) add('corbata-sin-camisa', -45, 'La corbata necesita una camisa de vestir debajo.');
+        if (pocket && (!outer || outer.type.id !== 'americana')) add('panuelo-sin-americana', -30, 'El pañuelo de bolsillo solo tiene sentido con americana.');
+        if (belt && b && ['jogger', 'shorts'].includes(b.type.id)) add('cinturon-jogger', -20, `${cap(b.name)} no lleva cinturón.`);
+        if (socks && s && s.type.id === 'sandalias') add('calcetines-sandalias', -30, 'Sandalias con calcetines: mejor sin ellos.');
+        if (head && outer && outer.type.id === 'americana') add('gorra-americana', -14, `${cap(head.name)} desentona con la americana.`);
+        if (b && s && b.type.id === 'vestir' && s.type.f < 1.5) add('vestir-deportivas', -22, `${cap(s.name)} rompen la línea de un pantalón de vestir.`);
+        if (b && s && ['jogger', 'shorts'].includes(b.type.id) && s.type.f > 2.5) add('jogger-zapato', -24, `${cap(b.name)} pide deportivas o zapatillas.`);
+        if (b && s && b.type.id === 'bermudas' && ['chelsea', 'zapatos', 'botas'].includes(s.type.id)) add('bermudas-bota', -24, `Con bermudas, ${s.name} quedan pesados.`);
+        if (top && mid && top.type.id === 'cuelloalto' && ['jersey', 'jerseypico', 'sudadera', 'capucha', 'cardigan'].includes(mid.type.id))
+          add('doble-punto', mid.type.id === 'cardigan' ? -6 : -18, `${cap(mid.name)} encima de un jersey de cuello alto abulta demasiado.`);
+        if (tie && outer && !['americana', 'abrigo', 'gabardina'].includes(outer.type.id)) add('corbata-exterior', -15, `La corbata no pega con ${outer.name}.`);
+      }
+    ],
+
+    pattern: [
+      function mix(a, add) {
+        const pats = a.list.filter(x => x.it.pattern !== 'liso'), n = pats.length, m = a.style.pat;
+        if (n === 0) return add('todo-liso', 0, 'Todo liso: una apuesta segura.');
+        if (n === 1) return add('un-estampado', 4, `Un único estampado (${PATTERNS[pats[0].it.pattern].toLowerCase()}) con el resto liso: equilibrado.`);
+        const same = new Set(pats.map(x => x.it.pattern)).size < n;
+        if (n === 2) {
+          const minor = pats.some(x => !x.core) ? 0.65 : 1;
+          if (same) add('estampados', -48 * m * minor, `Dos prendas de ${PATTERNS[pats[0].it.pattern].toLowerCase()} compiten (${pats[0].name} y ${pats[1].name}). Deja una lisa.`);
+          else add('estampados', -34 * m * minor, `Mezclar rayas y cuadros (${pats[0].name} y ${pats[1].name}) es difícil. Deja una lisa.`);
+        } else add('estampados', -(48 + 18 * (n - 2)) * m, `${n} estampados a la vez saturan el conjunto. Quédate con uno.`);
+      },
+      function loudTrousers(a, add) {
+        const b = a.by.bottom;
+        if (!b || b.it.pattern === 'liso' || a.ctx.style === 'atrevido') return;
+        add('pantalon-estampado', a.ctx.style === 'clasico' ? -14 : -5, 'Un pantalón estampado llama mucho la atención; el estampado luce mejor arriba.');
+      }
+    ],
+
+    season: [
+      function garments(a, add) {
+        for (const x of a.list) {
+          /* Con calor o templado, lo que se puede quitar no puntúa: ver warning(). */
+          if (a.ctx.temp !== 'frio' && REMOVABLE.includes(x.slot)) continue;
+          let w = x.type.w[a.temp.i];
+          if (a.ctx.occasion === 'formal' && x.slot === 'outer' && x.type.id === 'americana') w = Math.min(w, 5);
+          if (w <= 0) continue;
+          const txt = a.ctx.temp === 'calor' ? `${cap(x.name)} ${x.type.plural ? 'dan' : 'da'} demasiado calor.`
+            : a.ctx.temp === 'frio' ? `${cap(x.name)} ${x.type.plural ? 'abrigan' : 'abriga'} poco para el frío.`
+              : `${cap(x.name)} no ${x.type.plural ? 'son ideales' : 'es ideal'} con tiempo templado.`;
+          add('clima-' + x.slot, -w, txt);
+        }
+      }
+    ]
+  };
+
+  const CATEGORIES = [
+    { id: 'color', name: 'Color', base: 78, weight: 0.45 },
+    { id: 'formality', name: 'Ocasión', base: 100, weight: 0.27 },
+    { id: 'pattern', name: 'Estampados', base: 92, weight: 0.13 },
+    { id: 'season', name: 'Temperatura', base: 100, weight: 0.15 }
+  ];
+
+  function verdictFor(n) {
+    if (n >= 88) return ['Combina muy bien', 'good'];
+    if (n >= 75) return ['Combina', 'good'];
+    if (n >= 60) return ['Pasa, con reservas', 'mid'];
+    if (n >= 40) return ['Flojo', 'bad'];
+    return ['No combina', 'bad'];
+  }
+
+  function evaluate(outfit, ctx) {
+    ctx = Object.assign({}, DEFAULT_CTX, ctx);
+    const missing = SLOTS.filter(s => s.required && !outfit[s.id]);
+    const a = analyse(outfit, ctx);
+    const findings = [], categories = [];
+    let sum = 0, worst = 100, raw = 0;
+    for (const c of CATEGORIES) {
+      let score = c.base;
+      for (const rule of RULES[c.id]) rule(a, (id, points, text) => {
+        points = Math.round(points);
+        score += points;
+        findings.push({ id, category: c.id, points, text });
+      });
+      raw += score * c.weight; /* sin recortar: permite medir avances en conjuntos muy malos */
+      score = Math.max(0, Math.min(100, score));
+      categories.push({ id: c.id, name: c.name, score });
+      sum += score * c.weight;
+      worst = Math.min(worst, score);
+    }
+    /* Un fallo grave en cualquier apartado arrastra la nota: la media no lo tapa. */
+    let total = Math.max(0, Math.min(100, Math.round(sum - Math.max(0, 75 - worst) * 0.7 - missing.length * 30)));
+    /* Techo por fallo: con un problema serio a la vista no puede ser «Combina muy bien». */
+    const gravest = Math.min(0, ...findings.map(f => f.points));
+    if (gravest <= -20) total = Math.min(total, 74);
+    else if (gravest <= -12) total = Math.min(total, 84);
+    findings.sort((x, y) => (x.points < 0 ? 0 : 1) - (y.points < 0 ? 0 : 1) || (x.points < 0 ? x.points - y.points : y.points - x.points));
+    const [verdict, level] = verdictFor(total);
+    return { total, raw, verdict, level, categories, findings };
+  }
+
+  const ARTICLE = { el: 'un', la: 'una', los: 'unos', las: 'unas' };
+  const one = t => t.art.replace(/^(el|la|los|las) /, (_, a) => ARTICLE[a] + ' ');
+
+  /* Prendas que se quitan sin tener que cambiar de conjunto y que sobran con este tiempo.
+     «soft» marca las que pueden ser una elección legítima. En un evento formal la americana no sobra. */
+  function surplus(outfit, ctx) {
+    if (ctx.temp === 'frio') return [];
+    const found = [];
+    for (const slot of REMOVABLE) {
+      const type = outfit[slot] && TYPES[outfit[slot].type];
+      if (!type) continue;
+      const weight = type.w[TEMPS[ctx.temp].i], jacket = type.id === 'americana';
+      if (weight > 0 && !(jacket && ctx.occasion === 'formal')) found.push({ slot, type, weight, soft: jacket });
+    }
+    return found;
+  }
+  const listed = names => names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}` : names[0];
+
+  /* Avisos: juzgan lo que falta o sobra por el tiempo, sin tocar la nota. level ordena la gravedad. */
+  function warning(outfit, ctx) {
+    ctx = Object.assign({}, DEFAULT_CTX, ctx);
+    if (ctx.temp !== 'frio') {
+      const extra = surplus(outfit, ctx);
+      if (!extra.length) return null;
+      const when = ctx.temp === 'calor' ? 'Con calor' : 'Con tiempo templado';
+      const hard = extra.filter(x => !x.soft).map(x => x.type.art), soft = extra.filter(x => x.soft).map(x => x.type.art);
+      const text = !hard.length ? `${when}, si puedes, prescinde de ${listed(soft)}.`
+        : `${when} te ${hard.length > 1 ? 'sobran' : 'sobra'} ${listed(hard)}.${soft.length ? ` Si puedes, prescinde también de ${listed(soft)}.` : ''}`;
+      return { id: 'sobra', level: extra.length, text, slots: extra.map(x => x.slot) };
+    }
+    if (outfit.outer) return null;
+    const sport = ctx.occasion === 'deporte';
+    if (!outfit.mid) return { id: 'sin-capas', level: 2,
+      text: sport ? 'Con frío te falta una capa encima.' : 'Con frío te falta una prenda de abrigo: no llevas ninguna capa.' };
+    return sport ? null : { id: 'sin-abrigo', level: 1, text: 'Con frío te falta una prenda de abrigo.' };
+  }
+  const warningLevel = (outfit, ctx) => { const w = warning(outfit, ctx); return w ? w.level : 0; };
+
+  /* ---------- 4. Sugerencias: probar un cambio cada vez ---------- */
+  function suggest(outfit, ctx, opts) {
+    ctx = Object.assign({}, DEFAULT_CTX, ctx);
+    const o = Object.assign({ max: 3, locked: {}, filters: null, wardrobe: null, palette: 'todos' }, opts);
+    const now = evaluate(outfit, ctx), f = withPalette(o.filters, o.palette, ctx);
+    const mine = o.wardrobe && sanitizeList(o.wardrobe);
+    const found = [];
+    function attempt(slot, next, text, cost, kind) {
+      /* Con paleta, ningún cambio propuesto puede salirse de ella. */
+      if (next[slot] && offPalette(next, ctx, o.palette, without(next, slot))[slot]) return;
+      /* Ni dejar el conjunto sin el abrigo que ya lleva, ni meter algo que sobre con este tiempo. */
+      if (warningLevel(next, ctx) > warningLevel(outfit, ctx)) return;
+      if (surplus(next, ctx).some(x => !outfit[x.slot] || outfit[x.slot].type !== x.type.id)) return;
+      const r = evaluate(next, ctx), delta = r.total - now.total, gain = r.raw - now.raw;
+      if (delta < 3 && !(delta >= 0 && gain >= 8)) return;
+      const ids = new Set(r.findings.filter(x => x.points < 0).map(x => x.id));
+      const solved = now.findings.find(x => x.points < 0 && !ids.has(x.id));
+      const why = solved ? solved.text : (r.findings.find(x => x.points > 0 && !now.findings.some(y => y.id === x.id)) || {}).text;
+      found.push({ slot, kind, text, why: why || '', outfit: next, total: r.total, delta, rank: delta + Math.max(0, gain) * 0.6 - cost });
+    }
+    for (const s of SLOTS) {
+      if (o.locked[s.id]) continue;
+      const it = outfit[s.id];
+      /* Añadir una capa solo cuando el clima o la ocasión lo piden. */
+      const wanted = (s.id === 'outer' && (ctx.temp === 'frio' || ctx.occasion === 'formal') && f.outer !== 'nunca')
+        || (s.id === 'mid' && ctx.temp === 'frio' && f.mid !== 'nunca');
+      const own = mine ? ofSlot(mine, s.id) : [];
+      if (mine && (own.length || !s.required)) {
+        /* Con lista propia solo se proponen prendas que están en ella. */
+        const t = it && TYPES[it.type];
+        for (const alt of own) {
+          if (it ? itemKey(alt) === itemKey(it) : !wanted) continue;
+          const nt = TYPES[alt.type], colour = colorName(alt.color).toLowerCase();
+          const look = alt.pattern === 'liso' ? colour : `${colour} de ${alt.pattern}`;
+          const text = !it ? `Añade ${one(nt)} en ${look}`
+            : nt.id !== t.id ? `Cambia ${t.art} por ${one(nt)} en ${look}`
+              : alt.color === it.color && alt.pattern === 'liso' ? `Cambia ${t.art} a liso` : `Cambia ${t.art} a ${look}`;
+          attempt(s.id, Object.assign({}, outfit, { [s.id]: Object.assign({}, alt) }), text, it ? 1 : 5, it ? 'type' : 'add');
+        }
+        if (it && !s.required) {
+          const next = Object.assign({}, outfit); delete next[s.id];
+          attempt(s.id, next, `Quita ${t.art}`, 2, 'remove');
+        }
+        continue;
+      }
+      if (!it) {
+        if (wanted) for (const t of typesFor(s.id, f)) for (const c of coloursFor(t, f))
+          attempt(s.id, Object.assign({}, outfit, { [s.id]: { type: t.id, color: c, pattern: 'liso', color2: null } }),
+            `Añade ${one(t)} en ${colorName(c).toLowerCase()}`, 5, 'add');
+        continue;
+      }
+      const t = TYPES[it.type];
+      const put = changes => Object.assign({}, outfit, { [s.id]: Object.assign({}, it, changes) });
+      if (it.pattern !== 'liso') attempt(s.id, put({ pattern: 'liso', color2: null }), `Cambia ${t.art} a liso`, 1, 'pattern');
+      for (const c of coloursFor(t, f)) if (c !== it.color)
+        attempt(s.id, put({ color: c }), `Cambia ${t.art} a ${colorName(c).toLowerCase()}`, dist(c, it.color) * 3 + (profile(c).accent ? 2 : 0), 'colour');
+      for (const nt of typesFor(s.id, f)) if (nt.id !== t.id) {
+        const pattern = nt.p.includes(it.pattern) ? it.pattern : 'liso';
+        const colours = coloursFor(nt, f);
+        const keeps = colours.includes(it.color);
+        const c = keeps ? it.color : colours.reduce((a, b) => dist(a, it.color) < dist(b, it.color) ? a : b);
+        attempt(s.id, put({ type: nt.id, color: c, pattern }),
+          `Cambia ${t.art} por ${one(nt)}${keeps ? '' : ' en ' + colorName(c).toLowerCase()}`, 2 + Math.abs((nt.f || 0) - (t.f || 0)), 'type');
+      }
+      if (!s.required) {
+        const next = Object.assign({}, outfit); delete next[s.id];
+        attempt(s.id, next, `Quita ${t.art}`, 2, 'remove');
+      }
+    }
+    found.sort((a, b) => b.rank - a.rank);
+    const out = [], used = new Set();
+    for (const x of found) {
+      if (used.has(x.slot)) continue;
+      used.add(x.slot); out.push(x);
+      if (out.length >= o.max) break;
+    }
+    return out;
+  }
+
+  /* Para cada prenda fuera de la paleta, el color admitido que mejor puntúa
+     (aunque baje la nota). A igualdad, el más parecido al original. */
+  function alternatives(outfit, ctx, palette) {
+    ctx = Object.assign({}, DEFAULT_CTX, ctx);
+    const now = evaluate(outfit, ctx);
+    return Object.entries(offPalette(outfit, ctx, palette)).map(([slot, reason]) => {
+      const it = outfit[slot], type = TYPES[it.type];
+      let best = null;
+      for (const color of paletteColours(type.id, palette, ctx.occasion, true)) {
+        const next = Object.assign({}, outfit, { [slot]: Object.assign({}, it, { color }) });
+        if (offPalette(next, ctx, palette, without(next, slot))[slot]) continue;
+        const r = evaluate(next, ctx), near = dist(color, it.color);
+        if (!best || r.total > best.total || r.total === best.total && (r.raw > best.raw || r.raw === best.raw && near < best.near))
+          best = { slot, reason, outfit: next, total: r.total, raw: r.raw, near, before: now.total,
+            text: `Cambia ${type.art} a ${colorName(color).toLowerCase()}`,
+            why: reason === 'acento' ? `${cap(type.art)} en ${colorName(it.color).toLowerCase()} sería un segundo color de acento.`
+              : `${cap(type.art)} en ${colorName(it.color).toLowerCase()} ${type.plural ? 'quedan' : 'queda'} fuera de tu paleta.` };
+      }
+      return best;
+    }).filter(Boolean);
+  }
+
+  /* La prenda que mejor encaja para resolver el aviso: una exterior y, si no hay
+     ninguna disponible o es para deporte, una capa intermedia. */
+  function addLayer(outfit, ctx, opts) {
+    ctx = Object.assign({}, DEFAULT_CTX, ctx);
+    const o = Object.assign({ filters: null, wardrobe: null, palette: 'todos' }, opts);
+    const problem = warning(outfit, ctx);
+    if (!problem || problem.id === 'sobra') return null;
+    const f = withPalette(o.filters, o.palette, ctx), mine = o.wardrobe && sanitizeList(o.wardrobe);
+    const options = slot => {
+      if (outfit[slot] || f[slot] === 'nunca') return [];
+      const items = mine ? ofSlot(mine, slot)
+        : typesFor(slot, f).flatMap(t => coloursFor(t, f).map(color => ({ type: t.id, color, pattern: 'liso', color2: null })));
+      const found = items.map(item => Object.assign({}, outfit, { [slot]: Object.assign({}, item) }))
+        .filter(next => !offPalette(next, ctx, o.palette, outfit)[slot])
+        .map(next => ({ slot, outfit: next, result: evaluate(next, ctx), type: TYPES[next[slot].type] }));
+      /* Si hay prendas que de verdad abrigan, solo se consideran esas. */
+      const warm = found.filter(x => x.type.w[TEMPS.frio.i] === 0);
+      return warm.length ? warm : found;
+    };
+    let found = ctx.occasion === 'deporte' ? options('outer').concat(options('mid')) : options('outer');
+    if (!found.length && problem.id === 'sin-capas') found = options('mid');
+    if (!found.length) return null;
+    const misfit = x => Math.abs(x.type.f - OCCASIONS[ctx.occasion].f);
+    /* Un abrigo combina con casi todo: entre las opciones casi igual de buenas, primero las neutras. */
+    const top = Math.max(...found.map(x => x.result.total));
+    const rank = x => (x.result.total >= top - 4 ? 2 : 0) + (profile(x.outfit[x.slot].color).accent ? 0 : 1);
+    found.sort((a, b) => rank(b) - rank(a) || b.result.total - a.result.total || b.result.raw - a.result.raw || misfit(a) - misfit(b));
+    const best = found[0], item = best.outfit[best.slot];
+    return { slot: best.slot, outfit: best.outfit, total: best.result.total, before: evaluate(outfit, ctx).total,
+      text: `${one(best.type)} en ${colorName(item.color).toLowerCase()}` };
+  }
+
+  /* El conjunto sin lo que sobra. Sin americana, el pañuelo de bolsillo tampoco tiene sitio. */
+  function removeSurplus(outfit, ctx) {
+    ctx = Object.assign({}, DEFAULT_CTX, ctx);
+    const slots = surplus(outfit, ctx).map(x => x.slot);
+    if (!slots.length) return null;
+    if (outfit.pocket && slots.includes('outer') && outfit.outer.type === 'americana') slots.push('pocket');
+    const next = slots.reduce(without, outfit);
+    return { outfit: next, slots, total: evaluate(next, ctx).total, before: evaluate(outfit, ctx).total };
+  }
+
+  /* ---------- 5. Generador ---------- */
+  /* filters = { colors: [hex] (vacío = todos), excluded: [typeId], mid/outer: 'auto'|'siempre'|'nunca',
+                 patterns: bool, accessories: bool } */
+  function normaliseFilters(f) {
+    return Object.assign({ colors: [], excluded: [], mid: 'auto', outer: 'auto', patterns: true, accessories: true }, f);
+  }
+  const without = (outfit, slot) => { const rest = Object.assign({}, outfit); delete rest[slot]; return rest; };
+  /* Con una paleta activa, sus colores sustituyen al filtro de colores. */
+  function withPalette(filters, palette, ctx) {
+    const f = normaliseFilters(filters);
+    return palette && palette !== 'todos' ? Object.assign(f, { colors: [], palette, occasion: ctx.occasion }) : f;
+  }
+  const typesFor = (slot, f) => Object.values(TYPES).filter(t => t.slot === slot && !f.excluded.includes(t.id));
+  function coloursFor(type, f) {
+    if (f.palette) return paletteColours(type.id, f.palette, f.occasion, true);
+    const usual = type.c.map(id => HEX[id]);
+    if (!f.colors.length) return usual;
+    const both = usual.filter(h => f.colors.includes(h));
+    return both.length ? both : f.colors; /* el filtro del usuario manda sobre lo habitual */
+  }
+
+  function pick(list, weights, rand) {
+    let total = 0; for (const w of weights) total += w;
+    let r = rand() * total;
+    for (let i = 0; i < list.length; i++) { r -= weights[i]; if (r <= 0) return list[i]; }
+    return list[list.length - 1];
+  }
+  function typeWeight(t, ctx) {
+    const occ = OCCASIONS[ctx.occasion];
+    let fit = 1;
+    if (ctx.occasion === 'deporte') fit = t.sport ? 1 : 0.02;
+    else if (t.f !== null) fit = Math.exp(-Math.max(0, Math.abs(t.f - occ.f) - occ.tol * 0.6) * 2.6);
+    return fit * Math.exp(-t.w[TEMPS[ctx.temp].i] / 10) + 1e-6;
+  }
+  function randomItem(slot, ctx, f, rand) {
+    const types = typesFor(slot, f);
+    if (!types.length) return null;
+    const t = pick(types, types.map(x => typeWeight(x, ctx)), rand);
+    const colours = coloursFor(t, f);
+    const it = { type: t.id, color: colours[Math.floor(rand() * colours.length)], pattern: 'liso', color2: null };
+    let chance = ctx.style === 'atrevido' ? 0.3 : ctx.style === 'clasico' ? 0.1 : 0.18;
+    if (slot === 'bottom') chance *= 0.3;
+    if (ctx.occasion === 'formal') chance *= 0.6;
+    if (f.patterns && t.p.length > 1 && ctx.occasion !== 'deporte' && rand() < chance) {
+      it.pattern = t.p[1 + Math.floor(rand() * (t.p.length - 1))];
+      const seconds = f.colors.length ? f.colors.filter(h => h !== it.color) : [autoColor2(it.color)];
+      if (!seconds.length) it.pattern = 'liso';
+      else it.color2 = seconds[Math.floor(rand() * seconds.length)];
+    }
+    return it;
+  }
+
+  function randomOutfit(ctx, f, locked, rand) {
+    const o = {};
+    const put = slot => { if (!o[slot] && !locked[slot]) { const it = randomItem(slot, ctx, f, rand); if (it) o[slot] = it; } };
+    Object.assign(o, locked);
+    ['top', 'bottom', 'shoes'].forEach(put);
+    const layerChance = {
+      calor: { mid: 0, outer: ctx.occasion === 'formal' ? 1 : 0.04 },
+      templado: { mid: 0.35, outer: ctx.occasion === 'formal' ? 1 : 0.45 },
+      frio: { mid: 0.65, outer: ctx.occasion === 'deporte' ? 0.4 : 1 }
+    }[ctx.temp];
+    for (const s of ['mid', 'outer']) {
+      if (f[s] === 'siempre' || f[s] === 'auto' && rand() < layerChance[s]) put(s);
+    }
+    if (f.accessories) {
+      const b = TYPES[o.bottom.type], s = TYPES[o.shoes.type];
+      if (!locked.belt && ['chinos', 'vestir'].includes(b.id) && s.leather && rand() < 0.75) {
+        put('belt');
+        if (o.belt && coloursFor(TYPES.cinturon, f).includes(o.shoes.color) && rand() < 0.85) o.belt.color = o.shoes.color;
+      }
+      if (ctx.occasion === 'formal' && o.top.type === 'camisa' && rand() < 0.65) put('tie');
+      if (ctx.occasion === 'formal' && o.outer && o.outer.type === 'americana' && rand() < 0.25) put('pocket');
+      if (ctx.temp === 'frio' && ctx.occasion !== 'deporte' && rand() < 0.2) put('scarf');
+    }
+    return o;
+  }
+
+  /* Opciones de cada categoría cuando se parte de las prendas del usuario (null = no llevar). */
+  function wardrobeChoices(ctx, f, locked, mine, rand, absent) {
+    return SLOTS.map(s => {
+      if (locked[s.id]) return { slot: s.id, items: [locked[s.id]] };
+      const own = ofSlot(mine, s.id);
+      if (s.required) {
+        if (own.length || !absent.includes(s.id)) return { slot: s.id, items: own };
+        /* Falta una prenda imprescindible: se sugieren varias del catálogo, todas lisas. */
+        const plain = Object.assign(normaliseFilters({ patterns: false }), { palette: f.palette, occasion: f.occasion }), stock = new Map();
+        for (let i = 0; i < 60 && stock.size < 14; i++) {
+          const it = randomItem(s.id, ctx, plain, rand);
+          stock.set(itemKey(it), it);
+        }
+        return { slot: s.id, items: [...stock.values()] };
+      }
+      const off = !own.length || f[s.id] === 'nunca' || s.accessory && !f.accessories;
+      return { slot: s.id, items: off ? [null] : f[s.id] === 'siempre' ? own : [null, ...own] };
+    });
+  }
+
+  const signature = o => SLOTS.map(s => o[s.id] ? `${s.id}:${o[s.id].type}:${o[s.id].color}:${o[s.id].pattern}` : '').filter(Boolean).join('|');
+  function difference(a, b) {
+    let n = 0;
+    for (const s of CORE) {
+      const x = a[s], y = b[s];
+      if (!x && !y) continue;
+      if (!x || !y) { n += 1; continue; }
+      if (x.type !== y.type) n += 1;
+      if (x.color !== y.color) n += 1;
+    }
+    return n;
+  }
+
+  function generate(ctx, opts) {
+    ctx = Object.assign({}, DEFAULT_CTX, ctx);
+    const o = Object.assign({ locked: {}, filters: null, wardrobe: null, palette: 'todos', count: 3, avoid: [], samples: 1100, random: Math.random }, opts);
+    const f = withPalette(o.filters, o.palette, ctx), locked = sanitize(o.locked), rand = o.random;
+    let mine = o.wardrobe && sanitizeList(o.wardrobe);
+    if (mine && !mine.length && !Object.keys(locked).length) return { outfits: [], error: null };
+    /* Categorías imprescindibles que el usuario no tiene en absoluto: se completan desde el catálogo. */
+    let absent = [];
+    if (mine) {
+      absent = SLOTS.filter(s => s.required && !ofSlot(mine, s.id).length).map(s => s.id);
+      if (f.palette) {
+        mine = mine.filter(i => !offPalette({ [TYPES[i.type].slot]: i }, ctx, o.palette)[TYPES[i.type].slot]);
+        const blocked = SLOTS.filter(s => s.required && !locked[s.id] && !absent.includes(s.id) && !ofSlot(mine, s.id).length);
+        if (blocked.length) return { outfits: [], error: null, blocked: blocked.map(s => s.id) };
+      }
+    }
+    if (!mine) for (const s of SLOTS) if (s.required && !locked[s.id] && !typesFor(s.id, f).length)
+      return { outfits: [], error: `Has descartado todas las opciones de «${s.name.toLowerCase()}». Activa al menos una en los filtros.` };
+
+    const seen = new Set(), pool = [];
+    const consider = outfit => {
+      const sig = signature(outfit);
+      if (seen.has(sig)) return;
+      seen.add(sig);
+      /* Las prendas fijadas se respetan; el resto debe caber en la paleta. */
+      if (f.palette && Object.keys(offPalette(outfit, ctx, o.palette, locked)).some(s => !locked[s])) return;
+      const result = evaluate(outfit, ctx);
+      /* Pequeño azar y gusto propio de cada estilo para variar las propuestas. */
+      let taste = rand() * 2;
+      if (ctx.style === 'atrevido') taste += Object.values(outfit).some(i => profile(i.color).accent) ? 4 : 0;
+      if (o.avoid.includes(sig)) taste -= 12;
+      /* Con prendas propias, un complemento solo entra si aporta algo. */
+      if (mine) taste = taste / 4 - SLOTS.filter(s => s.accessory && outfit[s.id]).length * 0.8;
+      pool.push({ outfit, result, sig, rank: result.total + taste });
+    };
+    let exhaustive = false;
+    if (mine) {
+      const choices = wardrobeChoices(ctx, f, locked, mine, rand, absent);
+      const total = choices.reduce((n, c) => n * c.items.length, 1);
+      exhaustive = total <= 4000;
+      for (let i = 0; i < (exhaustive ? total : 2500); i++) {
+        const outfit = {};
+        let n = i;
+        for (const c of choices) {
+          const size = c.items.length;
+          const item = c.items[exhaustive ? n % size : Math.floor(rand() * size)];
+          n = Math.floor(n / size);
+          if (item) outfit[c.slot] = item;
+        }
+        consider(outfit);
+      }
+    } else for (let i = 0; i < o.samples; i++) consider(randomOutfit(ctx, f, locked, rand));
+    pool.sort((a, b) => b.rank - a.rank);
+    /* Solo ocurre si la paleta deja sin combinaciones posibles. */
+    if (!pool.length) return { outfits: [], error: null, blocked: [] };
+    /* Sin avisos siempre que sea posible, aunque con ellos la nota fuera mayor:
+       con frío, abrigo; con calor o templado, nada que sobre. */
+    const keepSuitable = () => {
+      const least = pool.reduce((n, x) => Math.min(n, warningLevel(x.outfit, ctx)), Infinity);
+      for (let i = pool.length - 1; i >= 0; i--) if (warningLevel(pool[i].outfit, ctx) > least) pool.splice(i, 1);
+      /* Si hay que llevar algo que sobra (filtros o prendas fijas), que sea ligero. */
+      const burden = x => surplus(x.outfit, ctx).reduce((n, y) => n + y.weight, 0);
+      const lightest = pool.reduce((n, x) => Math.min(n, burden(x)), Infinity);
+      for (let i = pool.length - 1; i >= 0; i--) if (burden(pool[i]) > lightest + 35) pool.splice(i, 1);
+    };
+    keepSuitable();
+
+    /* Si con las restricciones no sale nada bueno, mejora los mejores candidatos paso a paso. */
+    if (!exhaustive && (mine || pool[0].result.total < 80)) {
+      for (const cand of pool.slice(0, 4)) {
+        let cur = cand.outfit;
+        for (let k = 0; k < 4; k++) {
+          const s = suggest(cur, ctx, { max: 4, locked, filters: f, wardrobe: mine, palette: o.palette })
+            .find(x => !(x.kind === 'remove' && f[x.slot] === 'siempre'));
+          if (!s) break;
+          cur = s.outfit; consider(cur);
+        }
+      }
+      keepSuitable();
+      pool.sort((a, b) => b.rank - a.rank);
+    }
+
+    const floor = pool[0].result.total - (mine ? 15 : 9);
+    const good = pool.filter(x => x.result.total >= floor).slice(0, 80);
+    /* Barajado ponderado: favorece lo mejor sin repetir siempre lo mismo. */
+    good.forEach(x => { x.draw = x.rank + (mine ? 0 : rand() * 8); });
+    good.sort((a, b) => b.draw - a.draw);
+    const chosen = [];
+    for (const min of [4, 2, 1]) {
+      for (const x of good) {
+        if (chosen.length >= o.count) break;
+        if (!chosen.includes(x) && chosen.every(c => difference(c.outfit, x.outfit) >= min)) chosen.push(x);
+      }
+    }
+    chosen.sort((a, b) => b.result.total - a.result.total);
+    return { outfits: chosen.map(({ outfit, result, sig }) => ({ outfit, result, signature: sig })), error: null };
+  }
+
+  const api = {
+    COLORS, HEX, SLOTS, SLOT, TYPES, PATTERNS, OCCASIONS, TEMPS, STYLES, DEFAULT_CTX, RULES,
+    oklch, dist, profile, colorName, autoColor2, defaultItem, sanitize, sanitizeList, itemKey, PALETTES, ACCENTS, paletteColours, offPalette, alternatives, warning, addLayer, removeSurplus, evaluate, suggest, generate, signature
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.CombinaEngine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script id="ilustraciones">
+/* © 2026 Toni · Todos los derechos reservados. Ver LICENSE. */
+/* =====================================================================
+   ILUSTRACIONES: prendas extendidas, dibujadas en SVG.
+   CombinaArt.svg(item) devuelve el dibujo de una prenda con su color y estampado.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const E = window.CombinaEngine;
+  let uid = 0;
+
+  /* Siluetas base compartidas */
+  const LONG = 'M43 10 L24 18 L7 94 L22 98 L33 50 L32 124 L88 124 L87 50 L98 98 L113 94 L96 18 L77 10 Q60 20 43 10Z';
+  const SHORT = 'M43 10 L21 20 L8 53 L26 61 L33 46 L32 124 L88 124 L87 46 L94 61 L112 53 L99 20 L77 10 Q60 20 43 10Z';
+  const JACKET = 'M43 10 L23 19 L7 97 L23 101 L33 52 L31 112 L89 112 L87 52 L97 101 L113 97 L97 19 L77 10 Q60 20 43 10Z';
+  const COAT = 'M43 10 L23 19 L7 102 L23 106 L33 52 L27 158 L93 158 L87 52 L97 106 L113 102 L97 19 L77 10 Q60 20 43 10Z';
+  const VEST = 'M44 10 L31 16 Q35 42 29 54 L31 120 L89 120 L91 54 Q85 42 89 16 L76 10 Q60 20 44 10Z';
+  const LEGS = 'M31 8 H89 L96 146 H68 L60 52 L52 146 H24Z';
+
+  function garment(item) {
+    const t = E.TYPES[item.type];
+    const dark = E.oklch(item.color).L < 0.48;
+    const line = dark ? 'rgba(255,255,255,.34)' : 'rgba(0,0,0,.30)';
+    const shade = dark ? 'rgba(255,255,255,.09)' : 'rgba(0,0,0,.09)';
+    const defs = [];
+    let fill = item.color;
+    if (item.pattern !== 'liso') {
+      const id = 'pt' + (++uid), c2 = item.color2 || E.autoColor2(item.color), small = ['socks', 'tie', 'pocket', 'scarf'].includes(t.slot);
+      let body = `<rect width="14" height="14" fill="${item.color}"/>`;
+      if (item.pattern === 'cuadros')
+        body += `<path d="M0 0H6V14H0Z" fill="${c2}" opacity=".42"/><path d="M0 0H14V6H0Z" fill="${c2}" opacity=".42"/><path d="M10 0V14M0 10H14" stroke="${c2}" stroke-width=".9" opacity=".8"/>`;
+      else if (['camiseta', 'polo', 'jersey', 'sudadera', 'calcetines'].includes(t.id))
+        body += `<rect width="14" height="4.5" fill="${c2}"/>`;
+      else body += `<rect width="3" height="14" fill="${c2}" opacity=".85"/>`;
+      const turn = item.pattern === 'rayas' && t.id === 'corbata' ? ' patternTransform="rotate(-45)"' : small ? ' patternTransform="scale(.75)"' : '';
+      defs.push(`<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse"${turn}>${body}</pattern>`);
+      fill = `url(#${id})`;
+    }
+    const shape = (d, f) => `<path d="${d}" fill="${f || fill}" stroke="${line}" stroke-width="1.4" stroke-linejoin="round"/>`;
+    const stroke = (d, extra) => `<path d="${d}" fill="none" stroke="${line}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ${extra || ''}/>`;
+    const tone = d => `<path d="${d}" fill="${shade}" stroke="${line}" stroke-width="1.2" stroke-linejoin="round"/>`;
+    /* solid: piezas que sobresalen de la silueta (suelas, puños...), pintadas con el color de la prenda */
+    const solid = d => shape(d) + tone(d);
+    const cord = (d, w) => `<path d="${d}" fill="none" stroke="${item.color}" stroke-width="${w}" stroke-linecap="round"/>`;
+    const dots = (x, ys) => ys.map(y => `<circle cx="${x}" cy="${y}" r="1.7" fill="${line}"/>`).join('');
+    const ribs = stroke('M32 115H88M9 87L24 91M111 87L96 91');
+    const collar = shape('M44 8 L60 20 L50 30 L40 13Z') + shape('M76 8 L60 20 L70 30 L80 13Z');
+    const lapels = (end) => tone(`M44 10 L60 ${end} L47 ${end - 17} L52 ${end - 24} L37 17Z`) + tone(`M76 10 L60 ${end} L73 ${end - 17} L68 ${end - 24} L83 17Z`)
+      + `<path d="M45 11 L60 ${end - 4} L75 11 Q60 19 45 11Z" fill="rgba(0,0,0,.28)"/>`;
+    const zip = (y1, y2) => stroke(`M60 ${y1}V${y2}`) + stroke(`M60 ${y1}V${y2}`, 'stroke-dasharray="1 3" style="stroke-width:4"');
+    const view = {
+      torso: '0 -4 120 132', long: '0 -4 120 166', legs: '14 2 92 150', shorts: '14 2 92 150', shoe: '0 6 120 62', acc: '0 0 100 80'
+    };
+    let box = view.torso, g = '';
+
+    switch (t.id) {
+      /* ---- parte de arriba ---- */
+      case 'camiseta': g = shape(SHORT) + stroke('M43 10Q60 29 77 10M47 11Q60 25 73 11'); break;
+      case 'polo': g = shape(SHORT) + collar + stroke('M55 24V48H65V24') + dots(60, [31, 40]) + stroke('M10 49L28 57M110 49L92 57'); break;
+      case 'camisa': g = shape(LONG) + collar + stroke('M60 21V124') + dots(63.5, [34, 52, 70, 88, 106]) + stroke('M9 85L24 89M111 85L96 89'); break;
+      case 'camisavaquera': g = shape(LONG) + collar + stroke('M60 21V124') + dots(63.5, [36, 56, 76, 96])
+        + stroke('M39 42H53V57L46 61L39 57ZM67 42H81V57L74 61L67 57Z') + stroke('M33 34Q46 38 60 31Q74 38 87 34', 'stroke-dasharray="3 2"'); break;
+      case 'cuelloalto': g = shape(LONG) + ribs + shape('M45 -2H75L77 12Q60 20 43 12Z') + stroke('M45 5Q60 9 75 5'); break;
+      /* ---- capas intermedias ---- */
+      case 'jersey': g = shape(LONG) + ribs + stroke('M43 10Q60 28 77 10M47 11Q60 23 73 11'); break;
+      case 'jerseypico': g = shape(LONG) + ribs + `<path d="M45 11L60 42L75 11Q60 19 45 11Z" fill="rgba(0,0,0,.28)"/>` + stroke('M41 11L60 49L79 11'); break;
+      case 'cardigan': g = shape(LONG) + ribs + `<path d="M46 12L60 52L74 12Q60 19 46 12Z" fill="rgba(0,0,0,.28)"/>` + stroke('M42 11L56 53V124M78 11L64 53V124') + dots(60, [64, 80, 96, 109]); break;
+      case 'sudadera': g = shape(LONG) + ribs + stroke('M43 10Q60 30 77 10M46 12Q60 25 74 12') + stroke('M52 27L60 38L68 27'); break;
+      case 'capucha': g = shape('M42 14Q38 -3 60 -3Q82 -3 78 14Z') + shape(LONG) + ribs + tone('M45 11Q60 40 75 11Q60 22 45 11Z')
+        + stroke('M54 26L52 48M66 26L68 48') + tone('M43 82H77L84 106H36Z'); break;
+      case 'chalecopunto': g = shape(VEST) + `<path d="M46 12L60 44L74 12Q60 19 46 12Z" fill="rgba(0,0,0,.28)"/>` + stroke('M42 11L60 51L78 11M31 111H89'); break;
+      case 'chaleco': g = shape(VEST) + shape('M46 3H74L77 12Q60 20 43 12Z') + zip(17, 120) + stroke('M33 40H87M30 60H90M30 80H90M31 100H89'); break;
+      case 'sobrecamisa': g = shape(LONG) + collar + stroke('M60 21V124') + dots(64, [38, 62, 86, 108])
+        + tone('M37 42H53V50H37ZM67 42H83V50H67Z') + stroke('M38 50V66H52V50M68 50V66H82V50'); break;
+      /* ---- exteriores ---- */
+      case 'americana': g = shape(JACKET.replace('31 112 L89 112', '31 126 L89 126')) + lapels(74) + stroke('M60 74V126') + dots(65, [82, 96])
+        + stroke('M37 94H51M69 94H83M70 44H81') + stroke('M10 88L26 92M110 88L94 92'); break;
+      case 'cazadoravaquera': g = shape(JACKET) + collar + stroke('M60 21V104M31 103H89') + dots(64, [34, 52, 70, 90])
+        + tone('M37 42H53V52L45 55L37 52ZM67 42H83V52L75 55L67 52Z') + stroke('M40 55L43 103M80 55L77 103', 'stroke-dasharray="3 2"'); break;
+      case 'cazadorapiel': g = shape(JACKET) + lapels(52) + stroke('M60 52L72 112', 'style="stroke-width:2.6"') + stroke('M36 82L48 94M84 76L74 90M31 103H89')
+        + stroke('M28 30Q45 40 56 38'); break;
+      case 'bomber': g = shape(JACKET) + tone('M31 101H89V112H31ZM8 88L24 92L23 101L7 97ZM112 88L96 92L97 101L113 97Z')
+        + tone('M43 10Q60 20 77 10L80 16Q60 30 40 16Z') + zip(24, 101) + stroke('M38 72L45 90M82 72L75 90'); break;
+      case 'acolchado': g = shape(JACKET.replace('31 112 L89 112', '31 126 L89 126')) + shape('M44 1H76L79 12Q60 20 41 12Z') + zip(16, 126)
+        + stroke('M34 38H86M32 58H88M32 80H88M31 102H89M20 36L32 41M15 58L30 63M11 78L26 83M100 36L88 41M105 58L90 63M109 78L94 83'); break;
+      case 'abrigo': box = view.long; g = shape(COAT) + lapels(70) + stroke('M60 70V158') + dots(52, [82, 102]) + dots(68, [82, 102]) + stroke('M36 112L49 109M84 112L71 109'); break;
+      case 'gabardina': box = view.long; g = shape(COAT) + lapels(58) + stroke('M60 58V158') + dots(50, [66, 80, 112]) + dots(70, [66, 80, 112])
+        + tone('M31 91H89L88 100H32Z') + tone('M54 89H67V102H54ZM58 102L52 124L59 124L62 102Z') + stroke('M26 22L46 28M94 22L74 28'); break;
+      case 'parka': box = view.long; g = shape('M40 15Q34 -3 60 -3Q86 -3 80 15Z') + shape(COAT.replace(/158/g, '146')) + zip(18, 146)
+        + tone('M43 10Q60 30 77 10L80 17Q60 40 40 17Z') + tone('M33 100H52V108H33ZM68 100H87V108H68Z') + stroke('M34 108V126H51V108M69 108V126H86V108M32 76Q60 84 88 76'); break;
+      /* ---- pantalones ---- */
+      case 'vaqueros': box = view.legs; g = shape(LEGS) + stroke('M31 18H89M60 18V52M33 19Q37 36 49 34M87 19Q83 36 71 34')
+        + stroke('M60 30Q70 30 68 18M35 22L30 143M85 22L90 143', 'stroke-dasharray="3 2"') + dots(60, [13]); break;
+      case 'chinos': box = view.legs; g = shape(LEGS) + stroke('M31 17H89M60 17V52M40 18L31 40M80 18L89 40') + dots(60, [12.5]); break;
+      case 'vestir': box = view.legs; g = shape(LEGS) + stroke('M31 17H89M60 17V52M43 28L38 146M77 28L82 146') + stroke('M45 8V17M75 8V17'); break;
+      case 'cargo': box = view.legs; g = shape(LEGS) + stroke('M31 17H89M60 17V52') + tone('M27 70H45V79H27ZM75 70H93V79H75Z') + stroke('M27 79L26 98H43L45 79M75 79L77 98H94L93 79'); break;
+      case 'jogger': box = view.legs; g = shape('M31 8H89L90 80L84 134H67L60 54L53 134H36L30 80Z') + solid('M36 134H53L52 146H38ZM67 134H84L82 146H68Z')
+        + stroke('M31 18H89M56 18L53 36M64 18L67 36'); break;
+      case 'bermudas': box = view.shorts; g = shape('M31 8H89L95 90H67L60 52L53 90H25Z') + stroke('M31 17H89M60 17V52M40 18L31 40M80 18L89 40M26 83H52M68 83H94') + dots(60, [12.5]); break;
+      case 'shorts': box = view.shorts; g = shape('M31 8H89L96 70H67L60 50L53 70H24Z') + stroke('M31 18H89M56 18L53 34M64 18L67 34M36 19L31 70M84 19L89 70'); break;
+      /* ---- calzado ---- */
+      case 'zapatillas': box = view.shoe; g = shape('M10 50L12 25Q22 20 34 27L50 20Q68 40 98 43Q112 45 111 54H10Z')
+        + `<path d="M9 52H112Q112 63 103 63H16Q9 63 9 55Z" fill="#fbfbf9" stroke="rgba(0,0,0,.35)" stroke-width="1.4"/>`
+        + stroke('M44 30L57 24M50 35L63 29M57 40L69 34M14 36Q28 36 30 50'); break;
+      case 'deportivas': box = view.shoe; g = shape('M10 48L13 22Q22 28 34 26L48 17Q66 38 96 41Q113 43 112 52H10Z')
+        + `<path d="M8 49Q40 56 62 52Q90 47 113 51Q113 64 98 64H18Q7 63 8 49Z" fill="#fbfbf9" stroke="rgba(0,0,0,.35)" stroke-width="1.4"/>`
+        + tone('M18 46Q46 46 62 32Q56 50 30 50Z') + stroke('M43 27L55 20M49 33L61 26M56 38L68 31M20 59H100'); break;
+      case 'chelsea': box = view.shoe; g = shape('M24 10H55L59 33Q72 43 99 46Q112 48 112 58H20Q18 36 24 10Z') + tone('M34 11H47L44 40Z')
+        + stroke('M20 53H112') + solid('M22 58H40V63H22Z') + cord('M50 11Q54 2 58 11', 2.5); break;
+      case 'botas': box = view.shoe; g = shape('M20 12H54L58 30Q74 40 98 42Q112 45 112 56H18Z') + solid('M16 54H113L112 63H104L100 59L94 63H84L80 59L74 63H64L60 59L54 63H18Z')
+        + stroke('M42 18L56 18M43 26L58 26M48 33L64 34M20 20Q30 22 32 14'); break;
+      case 'mocasines': box = view.shoe; g = shape('M12 42Q18 33 32 36Q42 46 58 37Q76 38 100 47Q112 50 112 56H12Z') + tone('M54 38L70 40L64 49L48 46Z')
+        + stroke('M54 39Q80 45 92 52') + solid('M11 56H113Q112 61 106 61H15Z'); break;
+      case 'zapatos': box = view.shoe; g = shape('M12 36Q22 28 34 34Q44 40 54 31Q68 42 94 46Q113 50 114 57H12Z') + solid('M11 56H115V60H40L37 64H13Z')
+        + stroke('M52 36L62 33M57 41L68 38M45 41Q58 52 76 45M90 47Q86 52 90 57'); break;
+      case 'nauticos': box = view.shoe; g = shape('M12 40Q20 31 34 35Q44 44 56 36Q78 38 100 46Q112 49 112 55H12Z')
+        + `<path d="M11 54H113Q112 62 104 62H17Q11 62 11 54Z" fill="#f4efe4" stroke="rgba(0,0,0,.35)" stroke-width="1.4"/>`
+        + stroke('M48 41Q74 42 94 51M54 37L61 46M62 39L55 45M20 45H44', 'stroke-dasharray="4 1.5"'); break;
+      case 'sandalias': box = view.shoe; g = solid('M10 53H110Q116 62 104 63H16Q8 62 10 53Z') + shape('M10 50H110Q114 56 104 57H16Q9 56 10 50Z')
+        + shape('M22 51Q16 28 34 28Q44 30 42 38Q34 36 32 40L36 51Z') + shape('M62 51Q66 30 82 32Q96 38 100 51H88Q84 42 78 42Q74 44 74 51Z'); break;
+      /* ---- complementos ---- */
+      case 'cinturon': box = view.acc; g = shape('M6 32H80Q96 32 96 40Q96 48 80 48H6Z') + dots(66, [40]) + dots(76, [40]) + dots(86, [40])
+        + `<path d="M10 27H34V53H10Z M16 33V47H28V33Z" fill="#b9bcbf" fill-rule="evenodd" stroke="rgba(0,0,0,.4)" stroke-width="1.2"/><path d="M18 40H40" stroke="#8d9194" stroke-width="3" stroke-linecap="round"/>`; break;
+      case 'calcetines': box = view.acc; g = shape('M24 6H42V44L30 66Q24 76 14 70Q6 64 12 56L24 42Z') + shape('M58 6H76V44L64 66Q58 76 48 70Q40 64 46 56L58 42Z')
+        + tone('M24 6H42V16H24ZM58 6H76V16H58Z'); break;
+      case 'corbata': box = '20 0 60 100'; g = shape('M43 24L57 24L66 80L50 96L34 80Z') + shape('M40 4H60L56 24H44Z'); break;
+      case 'panuelo': box = view.acc; g = shape('M24 44L33 14L46 38L52 8L63 40L74 20L76 48Z') + solid('M20 42H80L76 70H24Z'); break;
+      case 'bufanda': box = view.acc; g = shape('M52 12L74 20L66 68L46 62Z') + shape('M24 10Q50 -2 76 14L70 28Q52 16 40 22L38 70L18 70Z')
+        + cord('M21 71V78M28 71V78M35 71V78M49 64L47 72M56 66L54 74M63 68L61 76', 3); break;
+      case 'gorra': box = view.acc; g = shape('M16 54Q16 14 50 14Q78 14 78 50Z') + shape('M62 46Q92 44 97 60Q76 66 56 54Z') + solid('M16 50Q46 44 78 50L78 56Q46 50 16 58Z')
+        + stroke('M50 14Q36 28 36 48M50 14Q64 28 62 46') + `<circle cx="50" cy="13" r="3" fill="${item.color}" stroke="${line}"/>`; break;
+      case 'gorro': box = view.acc; g = shape('M22 56Q20 14 50 14Q80 14 78 56Z') + shape('M19 52H81V70H19Z') + stroke('M28 52V70M37 52V70M46 52V70M55 52V70M64 52V70M73 52V70')
+        + shape('M42 14Q40 3 50 3Q60 3 58 14Z'); break;
+      case 'mochila': box = view.acc; g = cord('M39 18Q39 4 50 4Q61 4 61 18', 4) + shape('M26 32Q26 14 50 14Q74 14 74 32V70Q74 76 66 76H34Q26 76 26 70Z')
+        + tone('M33 46H67V66Q67 69 63 69H37Q33 69 33 66Z') + stroke('M38 52H62M26 32Q17 40 19 66M74 32Q83 40 81 66'); break;
+    }
+    return `<svg viewBox="${box}" aria-hidden="true" focusable="false">${defs.length ? '<defs>' + defs.join('') + '</defs>' : ''}${g}</svg>`;
+  }
+
+  window.CombinaArt = { svg: garment };
+})();
+</script>
+<script id="interfaz">
+/* © 2026 Toni · Todos los derechos reservados. Ver LICENSE. */
+/* =====================================================================
+   INTERFAZ: estado, almacenamiento local y pintado. Las reglas viven en el motor.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const E = window.CombinaEngine, Art = window.CombinaArt;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const KEY = 'combina:v1';
+  const VERSION = '1.4.2'; /* súbela también en sw.js y en el historial del README */
+  const LOCK = closed => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="${closed ? 'M8 11V8a4 4 0 0 1 8 0v3' : 'M8 11V8a4 4 0 0 1 7.6-1.7'}"/></svg>`;
+
+  /* ---------- Estado ---------- */
+  const starter = () => ({
+    top: E.defaultItem('camisa', 'celeste'), bottom: E.defaultItem('chinos', 'marino'), shoes: E.defaultItem('zapatillas', 'blanco')
+  });
+  const noFilters = () => ({ colors: [], excluded: [], mid: 'auto', outer: 'auto', patterns: true, accessories: true });
+
+  function load() {
+    const s = {
+      mode: 'check', ctx: Object.assign({}, E.DEFAULT_CTX), outfit: starter(), locked: {}, filters: noFilters(),
+      source: 'any', wardrobe: [], palette: 'todos', results: [], index: 0
+    };
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY));
+      if (!d) return s;
+      if (d.mode === 'make') s.mode = 'make';
+      if (d.source === 'own') s.source = 'own';
+      if (d.palette === 'capsula' || d.palette === 'acentos') s.palette = d.palette;
+      s.wardrobe = E.sanitizeList(d.wardrobe);
+      const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+      if (d.ctx) {
+        if (has(E.OCCASIONS, d.ctx.occasion)) s.ctx.occasion = d.ctx.occasion;
+        if (has(E.TEMPS, d.ctx.temp)) s.ctx.temp = d.ctx.temp;
+        if (has(E.STYLES, d.ctx.style)) s.ctx.style = d.ctx.style;
+      }
+      const outfit = E.sanitize(d.outfit);
+      if (outfit.top && outfit.bottom && outfit.shoes) s.outfit = outfit;
+      s.locked = E.sanitize(d.locked);
+      const f = d.filters || {};
+      if (Array.isArray(f.colors)) s.filters.colors = f.colors.filter(c => /^#[0-9a-f]{6}$/.test(c));
+      if (Array.isArray(f.excluded)) s.filters.excluded = f.excluded.filter(t => has(E.TYPES, t));
+      for (const k of ['mid', 'outer']) if (['auto', 'siempre', 'nunca'].includes(f[k])) s.filters[k] = f[k];
+      for (const k of ['patterns', 'accessories']) if (typeof f[k] === 'boolean') s.filters[k] = f[k];
+      if (Array.isArray(d.results)) s.results = d.results.map(E.sanitize).filter(o => o.top && o.bottom && o.shoes);
+      s.index = Math.max(0, Math.min(s.results.length - 1, d.index | 0));
+    } catch (e) { /* sin almacenamiento o datos ilegibles: se empieza de cero */ }
+    return s;
+  }
+  const state = load();
+  let error = null, blocked = null;
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* modo privado */ }
+  }
+
+  const current = () => state.mode === 'check' ? state.outfit : state.results[state.index];
+  const usingOwn = () => state.mode === 'make' && state.source === 'own';
+  const options = () => ({ locked: state.locked, filters: state.filters, palette: state.palette, wardrobe: state.source === 'own' ? state.wardrobe : null });
+
+  /* ---------- Generador ---------- */
+  function regenerate(avoid) {
+    const r = E.generate(state.ctx, Object.assign(options(), { avoid: avoid || [], count: state.source === 'own' ? 8 : 3 }));
+    error = r.error;
+    blocked = r.blocked || null;
+    state.results = r.outfits.map(x => x.outfit);
+    state.index = 0;
+  }
+  function another() {
+    if (state.index < state.results.length - 1) state.index++;
+    else if (state.source === 'own') state.index = 0; /* se recorren en bucle */
+    else {
+      const before = state.results.map(E.signature);
+      regenerate(before);
+    }
+    update();
+    bump();
+  }
+
+  /* Quitar una prenda fijada la suelta, y las demás propuestas se rehacen sin ella.
+     Si no hay otra forma de rehacerlas, simplemente se les quita. */
+  function release(slots) {
+    const held = slots.filter(s => state.locked[s]).map(s => [s, state.locked[s]]);
+    if (!held.length) return;
+    for (const [s] of held) delete state.locked[s];
+    const shown = current();
+    const fresh = E.generate(state.ctx, Object.assign(options(), { avoid: [E.signature(shown)], count: state.source === 'own' ? 8 : 3 }))
+      .outfits.map(x => x.outfit)
+      .filter(o => E.signature(o) !== E.signature(shown) && !held.some(([s, it]) => sameItem(o[s], it)));
+    if (fresh.length) { state.results = [shown, ...fresh]; state.index = 0; }
+    else for (const o of state.results) for (const [s] of held) delete o[s];
+  }
+
+  /* ---------- Piezas de interfaz ---------- */
+  const describe = it => E.colorName(it.color).replace(/^./, c => c.toUpperCase())
+    + (it.pattern === 'liso' ? '' : ', ' + E.PATTERNS[it.pattern].toLowerCase());
+  const shortName = t => E.TYPES[t].name;
+
+  function segmented(id, options, value, action, key) {
+    $(id).innerHTML = Object.entries(options).map(([k, label]) =>
+      `<button type="button" data-act="${action}" data-key="${key || ''}" data-value="${k}" aria-pressed="${k === value}">${esc(label)}</button>`).join('');
+  }
+
+  function stage(outfit) {
+    const piece = (slot, cls) => outfit[slot]
+      ? `<button type="button" class="piece ${cls || ''}" data-act="edit" data-slot="${slot}" aria-label="Editar ${esc(shortName(outfit[slot].type))}, ${esc(describe(outfit[slot]))}">${Art.svg(outfit[slot])}</button>` : '';
+    const extras = E.SLOTS.filter(s => s.accessory).map(s => piece(s.id)).join('');
+    return `<div class="torso">${piece('outer')}${piece('mid')}${piece('top')}</div>
+      <div class="lower">${piece('bottom')}<div class="side">${extras ? `<div class="extras">${extras}</div>` : ''}${piece('shoes', 'shoe')}</div></div>`;
+  }
+
+  const sameItem = (a, b) => !!a && !!b && E.itemKey(a) === E.itemKey(b);
+  const owned = it => state.wardrobe.some(x => sameItem(x, it));
+
+  function rows(outfit, locks, off) {
+    const mark = usingOwn();
+    return E.SLOTS.filter(s => outfit[s.id]).map(s => {
+      const it = outfit[s.id], locked = !!state.locked[s.id];
+      return `<li><button type="button" class="row" data-act="edit" data-slot="${s.id}">
+          <i class="dot" style="background:${it.color}"></i><span><b>${esc(shortName(it.type))}</b><span>${esc(describe(it))}</span>${mark && !owned(it) ? '<em class="tag">No está en tu lista</em>' : ''}${off[s.id] ? `<em class="tag">${off[s.id] === 'acento' ? 'Fuera de tu paleta: segundo acento' : 'Fuera de tu paleta'}</em>` : ''}</span><span class="edit">Cambiar</span></button>
+        ${locks ? `<button type="button" class="icon" data-act="lock" data-slot="${s.id}" aria-pressed="${locked}" aria-label="${locked ? 'Soltar' : 'Fijar'} ${esc(shortName(it.type))}">${LOCK(locked)}</button>` : ''}</li>`;
+    }).join('');
+  }
+
+  function reasons(result) {
+    const bad = result.findings.filter(f => f.points < 0);
+    const good = result.findings.filter(f => f.points >= 0).slice(0, bad.length ? 2 : 4);
+    return bad.concat(good).map(f => {
+      const level = f.points <= -12 ? 'bad' : f.points < 0 ? 'mid' : '';
+      return `<li><i class="mark ${level}" aria-hidden="true">${f.points < 0 ? '!' : '✓'}</i><span><span class="sr">${f.points < 0 ? 'A mejorar: ' : 'A favor: '}</span>${esc(f.text)}</span></li>`;
+    }).join('');
+  }
+  /* Si hay aviso por el tiempo, la barra de temperatura lo dice: un 100 a secas confundiría. */
+  const bars = (result, notice) => result.categories.map(c => {
+    const flagged = notice && c.id === 'season';
+    const level = c.score < 60 ? 'bad' : c.score < 80 || flagged ? 'mid' : 'good';
+    const value = !flagged ? c.score : c.score < 100 ? `${c.score} · ver aviso` : 'ver aviso';
+    return `<div class="bar${flagged ? ' flag' : ''}"><span>${c.name}</span><span class="track ${level}"><i style="width:${c.score}%"></i></span><output>${value}</output></div>`;
+  }).join('');
+
+  let tips = [], swaps = [], fix = null;
+  function render() {
+    const check = state.mode === 'check';
+    segmented('modes', { check: '¿Combina?', make: '¿Qué me pongo?' }, state.mode, 'mode');
+    segmented('temps', Object.fromEntries(Object.entries(E.TEMPS).map(([k, v]) => [k, v.name])), state.ctx.temp, 'ctx', 'temp');
+    $('occasion').value = state.ctx.occasion;
+    $('palette').value = state.palette;
+
+    const outfit = current();
+    const result = outfit ? E.evaluate(outfit, state.ctx) : null;
+    const off = outfit ? E.offPalette(outfit, state.ctx, state.palette, check ? null : state.locked) : {};
+    const outside = Object.keys(off).length;
+
+    $('result').hidden = !outfit;
+    $('items').hidden = !outfit;
+    if (!outfit) $('items').innerHTML = '';
+    $('detail').hidden = !outfit;
+    $('error').hidden = check || !error;
+    $('error').textContent = error || '';
+    renderWardrobe(outfit, result);
+    $('blocked').hidden = check || !blocked;
+    if (blocked) {
+      const names = blocked.map(s => `«${E.SLOT[s].name.toLowerCase()}»`).join(' ni en ');
+      $('blocked-text').textContent = names ? `Nada de tu lista en ${names} encaja con la paleta, así que no hay conjunto.`
+        : 'Con esta paleta no hay ningún conjunto posible.';
+    }
+
+    if (outfit) {
+      const score = $('score');
+      score.textContent = result.total;
+      score.className = 'score ' + result.level;
+      $('verdict').className = 'verdict ' + result.level;
+      $('verdict').innerHTML = `${result.verdict}<small>${check ? (outside ? `${outside > 1 ? outside + ' prendas' : '1 prenda'} fuera de tu paleta` : 'Toca una prenda para cambiarla') : state.results.length > 1 ? `Propuesta ${state.index + 1} de ${state.results.length}` : 'Propuesta'}</small>`;
+      $('stage').innerHTML = stage(outfit);
+      $('items').innerHTML = rows(outfit, !check, off);
+      $('reasons').innerHTML = reasons(result);
+    }
+
+    /* Modo ¿Combina?: añadir prendas */
+    $('adds').hidden = !check;
+    $('adds').innerHTML = E.SLOTS.filter(s => !state.outfit[s.id]).map(s =>
+      `<button type="button" class="chip" data-act="edit" data-slot="${s.id}">+ ${s.name}</button>`).join('');
+
+    /* Modo ¿Qué me pongo?: prendas fijas */
+    $('wanted').hidden = check;
+    const locks = E.SLOTS.filter(s => state.locked[s.id]);
+    $('wanted-chips').innerHTML = locks.map(s => {
+      const it = state.locked[s.id];
+      return `<button type="button" class="chip" aria-pressed="true" data-act="unlock" data-slot="${s.id}" aria-label="Quitar ${esc(shortName(it.type))} de las prendas fijas">${esc(shortName(it.type))}, ${esc(E.colorName(it.color).toLowerCase())} ✕</button>`;
+    }).join('') + (usingOwn() ? '' : `<button type="button" class="chip" data-act="want">+ Prenda que quiero llevar</button>`);
+    $('wanted').hidden = check || usingOwn() && !locks.length;
+    $('actions').hidden = check || !outfit;
+    $('another').disabled = usingOwn() && state.results.length < 2;
+    $('another').textContent = $('another').disabled ? 'No hay más opciones' : 'Otra propuesta';
+    $('use').hidden = !outfit;
+
+    /* Sugerencias */
+    /* Aviso por el tiempo (no puntúa): lo que sobra se puede quitar; si falta abrigo, se propone uno. */
+    const notice = outfit ? E.warning(outfit, state.ctx) : null;
+    const extra = !!notice && notice.id === 'sobra';
+    fix = !notice ? null : extra ? E.removeSurplus(outfit, state.ctx)
+      : E.addLayer(outfit, state.ctx, check ? { palette: state.palette } : options());
+    if (outfit) $('bars').innerHTML = bars(result, notice);
+    $('warn').hidden = !notice;
+    if (notice) {
+      const change = fix && (fix.total === fix.before ? 'La nota no cambia.' : `Nota: de ${fix.before} a ${fix.total}.`);
+      let help;
+      /* Quitar lo que sobra se decide por comodidad: no se muestra la nota. */
+      if (extra) help = fix.slots.includes('pocket') ? 'También se quitaría el pañuelo de bolsillo.' : '';
+      else if (fix) help = `Mejor opción: ${fix.text}. ${change}`;
+      else if (!check && state.filters.outer === 'nunca') help = 'Tus opciones descartan las prendas exteriores.';
+      else if (usingOwn()) help = state.palette === 'todos' ? 'No tienes ninguna en tu lista.' : 'No tienes ninguna en tu lista que encaje con la paleta.';
+      else help = 'Los filtros no dejan ninguna disponible.';
+      $('warn-text').textContent = notice.text;
+      $('warn-help').textContent = help;
+      $('warn-help').hidden = !help;
+      $('fix').hidden = !fix;
+      $('fix').textContent = extra ? 'Quitar' : 'Añadir';
+      if (fix) $('fix').setAttribute('aria-label', extra
+        ? 'Quitar ' + fix.slots.map(s => shortName(outfit[s].type).toLowerCase()).join(', ') : 'Añadir ' + fix.text);
+    }
+
+    /* Fuera de la paleta: solo en ¿Combina?; en el generador esas prendas están fijadas y se respetan. */
+    swaps = check && outfit ? E.alternatives(outfit, state.ctx, state.palette) : [];
+    $('palette-block').hidden = !swaps.length;
+    $('swaps').innerHTML = swaps.map((t, i) => `<div class="tip"><div><b>${esc(t.text)}</b><span>${esc(t.why)} ${t.total === t.before ? 'La nota no cambia.' : `Nota: de ${t.before} a ${t.total}.`}</span></div>
+      <button type="button" class="btn" data-act="swap" data-i="${i}" aria-label="Usar: ${esc(t.text)}">Usar</button></div>`).join('');
+
+    tips = outfit && result.total < 97 ? E.suggest(outfit, state.ctx, check ? { palette: state.palette } : Object.assign(options(), { max: 2 })) : [];
+    /* No repetir un cambio que ya aparece arriba o en el aviso. */
+    tips = tips.filter(t => !swaps.some(s => E.signature(s.outfit) === E.signature(t.outfit))
+      && !(notice && (extra ? t.kind === 'remove' && notice.slots.includes(t.slot)
+        : t.kind === 'add' && (t.slot === 'outer' || t.slot === 'mid'))));
+    $('tips-block').hidden = !tips.length;
+    $('tips').innerHTML = tips.map((t, i) => `<div class="tip"><div><b>${esc(t.text)}</b><span>${esc(t.why)}</span></div>
+      <button type="button" class="btn" data-act="apply" data-i="${i}" aria-label="Aplicar: ${esc(t.text)}">${t.delta > 0 ? '+' + t.delta : 'Aplicar'}</button></div>`).join('');
+
+    renderOptions();
+  }
+
+  /* ---------- «Con lo que tengo» ---------- */
+  let emptyArmed = false, emptyTimer;
+  function renderWardrobe(outfit, result) {
+    const make = state.mode === 'make', own = usingOwn(), list = state.wardrobe;
+    $('source').hidden = !make;
+    segmented('source', { any: 'Cualquier prenda', own: 'Con lo que tengo' }, state.source, 'source');
+    $('own-bar').hidden = !own || !list.length;
+    $('own-count').textContent = `Ver mis prendas (${list.length})`;
+    $('own-empty').hidden = !own || !!list.length || !!outfit;
+    $('own-block').hidden = !own || !list.length;
+
+    const notes = [];
+    if (own && outfit) {
+      const lacking = E.SLOTS.filter(s => s.required && !state.locked[s.id] && !list.some(i => E.TYPES[i.type].slot === s.id));
+      if (lacking.length) notes.push(`En tu lista falta: ${lacking.map(s => s.name.toLowerCase()).join(', ')}. Lo completo con una sugerencia.`);
+      if (result.total < 75) notes.push('Con estas prendas no sale nada redondo para esta ocasión y temperatura. Abajo tienes el motivo.');
+    }
+    $('own-note').hidden = !notes.length;
+    $('own-note').textContent = notes.join(' ');
+    if (!own) return;
+
+    $('own-title').textContent = `Mis prendas (${list.length})`;
+    $('own-list').innerHTML = E.SLOTS.map(s => {
+      const group = list.map((it, i) => ({ it, i })).filter(x => E.TYPES[x.it.type].slot === s.id);
+      if (!group.length) return '';
+      return `<h3>${s.name}</h3><ul class="items">${group.map(({ it, i }) => {
+        const fixed = sameItem(state.locked[s.id], it), what = `${shortName(it.type)}, ${describe(it).toLowerCase()}`;
+        return `<li><div class="row"><i class="dot" style="background:${it.color}"></i><span><b>${esc(shortName(it.type))}</b><span>${esc(describe(it))}</span></span></div>
+          <button type="button" class="icon" data-act="own-lock" data-value="${i}" aria-pressed="${fixed}" aria-label="${fixed ? 'Soltar' : 'Llevar sí o sí'}: ${esc(what)}">${LOCK(fixed)}</button>
+          <button type="button" class="icon" data-act="own-remove" data-value="${i}" aria-label="Quitar de mi lista: ${esc(what)}">✕</button></li>`;
+      }).join('')}</ul>`;
+    }).join('');
+    $('own-clear').textContent = emptyArmed ? 'Toca otra vez para vaciar' : 'Vaciar';
+  }
+
+  function renderOptions() {
+    const check = state.mode === 'check', f = state.filters;
+    segmented('styles', Object.fromEntries(Object.entries(E.STYLES).map(([k, v]) => [k, v.name])), state.ctx.style, 'ctx', 'style');
+    $('filters').hidden = check;
+    if (check) { $('options-title').textContent = 'Opciones avanzadas'; return; }
+    const own = state.source === 'own', fixed = state.palette !== 'todos';
+    /* Con lista propia, la lista ya decide colores, prendas y estampados. */
+    for (const el of document.querySelectorAll('.only-any')) el.hidden = own;
+    /* Con paleta, ella decide los colores. */
+    $('f-colors-block').hidden = own || fixed;
+    const count = ['mid', 'outer'].filter(k => f[k] !== 'auto').length + !f.accessories
+      + (own ? 0 : (fixed ? 0 : f.colors.length) + f.excluded.length + !f.patterns);
+    $('options-title').textContent = count ? `Opciones y filtros (${count} activos)` : 'Opciones y filtros';
+    /* Los colores personalizados ya elegidos aparecen junto a los predefinidos. */
+    const extra = f.colors.filter(h => !E.COLORS.some(c => c.hex === h)).map(h => ({ hex: h, name: E.colorName(h) }));
+    $('f-colors').innerHTML = E.COLORS.concat(extra).map(c =>
+      `<button type="button" class="sw" style="background:${c.hex}" data-act="f-color" data-value="${c.hex}" aria-pressed="${f.colors.includes(c.hex)}" aria-label="${esc(c.name)}" title="${esc(c.name)}"></button>`).join('');
+    $('f-colors-hint').textContent = f.colors.length ? `Solo se usarán los ${f.colors.length} colores marcados.` : 'Sin marcar ninguno, se usan todos.';
+    const group = (name, match) => `<div><h3>${name}</h3><div class="chips">${Object.values(E.TYPES).filter(match).map(t => {
+      const on = !f.excluded.includes(t.id);
+      return `<button type="button" class="chip ${on ? '' : 'off'}" data-act="f-type" data-value="${t.id}" aria-pressed="${on}">${t.name}</button>`;
+    }).join('')}</div></div>`;
+    $('f-types').innerHTML = E.SLOTS.filter(s => !s.accessory).map(s => group(s.name, t => t.slot === s.id)).join('')
+      + group('Complementos permitidos', t => E.SLOT[t.slot].accessory);
+    const layer = { auto: 'Según el tiempo', siempre: 'Siempre', nunca: 'Nunca' };
+    segmented('f-mid', layer, f.mid, 'f-layer', 'mid');
+    segmented('f-outer', layer, f.outer, 'f-layer', 'outer');
+    segmented('f-patterns', { si: 'Permitidos', no: 'Todo liso' }, f.patterns ? 'si' : 'no', 'f-bool', 'patterns');
+    segmented('f-accessories', { si: own ? 'Usarlos' : 'Sugerirlos', no: 'Sin extras' }, f.accessories ? 'si' : 'no', 'f-bool', 'accessories');
+  }
+
+  function update() { render(); save(); }
+  /* Tras cambiar ocasión, filtros o candados, el generador propone de nuevo al instante. */
+  function changed() { if (state.mode === 'make') regenerate(); else state.results = []; update(); }
+  function bump() {
+    const s = $('score');
+    s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump');
+  }
+
+  /* ---------- Deshacer ---------- */
+  let toastTimer;
+  function toast(text, undo) {
+    clearTimeout(toastTimer);
+    $('toast-text').textContent = text;
+    $('toast').hidden = false;
+    $('undo').onclick = () => { $('toast').hidden = true; undo(); };
+    toastTimer = setTimeout(() => { $('toast').hidden = true; }, 6000);
+  }
+  function snapshot() {
+    const s = JSON.stringify({ outfit: state.outfit, results: state.results, index: state.index, mode: state.mode,
+      source: state.source, wardrobe: state.wardrobe, locked: state.locked });
+    return () => { Object.assign(state, JSON.parse(s)); update(); bump(); };
+  }
+
+  /* ---------- Hoja de edición ----------
+     target: 'outfit' (evaluador y propuestas), 'wanted' (prenda fija nueva)
+     u 'own' (añadir a mi lista, varios colores de una vez). */
+  const sheet = $('sheet');
+  let edit = null;
+
+  function openSheet(slot, target) {
+    const base = target === 'wanted' ? state.locked : target === 'own' ? {} : current() || {};
+    const choosingSlot = !slot;
+    if (choosingSlot) slot = 'top';
+    edit = { slot, target, choosingSlot, existed: !!base[slot], item: null, colors: [], message: '', changed: false };
+    edit.item = base[slot] ? Object.assign({}, base[slot]) : newItem(slot);
+    /* Una prenda añadida en el evaluador se ve (y puntúa) desde el primer momento. */
+    if (target === 'outfit') commit();
+    renderSheet();
+    sheet.showModal();
+    sheet.querySelector('.sheet-body').scrollTop = 0;
+    $('done').focus({ preventScroll: true });
+  }
+  function newItem(slot) {
+    const first = Object.values(E.TYPES).find(t => t.slot === slot);
+    return E.defaultItem(first.id);
+  }
+  /* En el evaluador y en una propuesta, cada toque se aplica al momento. */
+  function commit() {
+    if (edit.target !== 'outfit') return;
+    current()[edit.slot] = Object.assign({}, edit.item);
+    if (state.mode === 'make' && state.locked[edit.slot]) state.locked[edit.slot] = Object.assign({}, edit.item);
+    update();
+  }
+
+  function swatches(act, selected) {
+    const extra = selected.filter(h => !E.COLORS.some(c => c.hex === h)).map(h => ({ hex: h, name: E.colorName(h) }));
+    return E.COLORS.concat(extra).map(c => `<button type="button" class="sw" style="background:${c.hex}" data-act="${act}" data-value="${c.hex}" aria-pressed="${selected.includes(c.hex)}" aria-label="${esc(c.name)}" title="${esc(c.name)}"></button>`).join('');
+  }
+  function renderSheet() {
+    const it = edit.item, t = E.TYPES[it.type], slot = E.SLOT[edit.slot], own = edit.target === 'own';
+    $('slot-pick').hidden = !edit.choosingSlot;
+    $('slot-title').textContent = own ? '¿Qué quieres añadir?' : '¿Qué quieres llevar?';
+    $('color-title').textContent = own ? 'Colores que tienes (marca uno o varios)' : 'Color';
+    $('custom-label').textContent = own ? 'Añadir otro color' : 'Otro color';
+    $('slot-chips').innerHTML = E.SLOTS.map(s => `<button type="button" class="chip" data-act="s-slot" data-value="${s.id}" aria-pressed="${s.id === edit.slot}">${s.name}</button>`).join('');
+    $('sheet-title').textContent = slot.name;
+    $('types').innerHTML = Object.values(E.TYPES).filter(x => x.slot === edit.slot).map(x =>
+      `<button type="button" class="type" data-act="s-type" data-value="${x.id}" aria-pressed="${x.id === it.type}"><i>${Art.svg({ type: x.id, color: it.color, pattern: 'liso' })}</i>${x.name}</button>`).join('');
+    $('colors').innerHTML = swatches('s-color', own ? edit.colors : [it.color]);
+    $('custom').value = it.color;
+    $('pattern-block').hidden = t.p.length < 2;
+    segmented('patterns', Object.fromEntries(t.p.map(p => [p, E.PATTERNS[p]])), it.pattern, 's-pattern');
+    $('color2-block').hidden = it.pattern === 'liso';
+    const c2 = it.color2 || E.autoColor2(it.color);
+    $('colors2').innerHTML = swatches('s-color2', [c2]);
+    $('custom2').value = c2;
+    $('remove').hidden = !(edit.target === 'outfit' && !slot.required);
+    $('close').hidden = !own;
+    refreshPreview();
+  }
+  /* Actualiza dibujo, nombre y nota sin repintar los controles (no cierra el selector de color). */
+  function refreshPreview() {
+    $('thumb').innerHTML = Art.svg(edit.item);
+    const own = edit.target === 'own', n = edit.colors.length;
+    $('sheet-sub').textContent = own
+      ? edit.message || `${shortName(edit.item.type)}: ${n ? n + (n > 1 ? ' colores marcados' : ' color marcado') : 'marca los colores'}`
+      : `${shortName(edit.item.type)}: ${describe(edit.item).toLowerCase()}`;
+    $('done').disabled = own && !n;
+    $('done').textContent = own ? (n > 1 ? `Añadir ${n} prendas` : 'Añadir a mi lista')
+      : edit.target === 'wanted' ? 'Generar con esta prenda' : 'Listo';
+    const live = $('live');
+    live.hidden = edit.target !== 'outfit';
+    if (!live.hidden) {
+      const r = E.evaluate(current(), state.ctx);
+      $('live-score').textContent = r.total;
+      $('live-score').className = r.level;
+    }
+    for (const [box, selected] of [['colors', own ? edit.colors : [edit.item.color]], ['colors2', [edit.item.color2 || E.autoColor2(edit.item.color)]]])
+      for (const b of $(box).children) b.setAttribute('aria-pressed', selected.includes(b.dataset.value));
+  }
+
+  function setColor(key, hex) {
+    edit.item[key] = hex.toLowerCase();
+    commit();
+    refreshPreview();
+    if (key === 'color') for (const b of $('types').children) b.querySelector('i').innerHTML = Art.svg({ type: b.dataset.value, color: edit.item.color, pattern: 'liso' });
+  }
+
+  function closeSheet() { if (sheet.open) sheet.close(); }
+  sheet.addEventListener('close', () => {
+    const e = edit; edit = null;
+    if (e && e.target === 'own') { if (e.changed) changed(); }
+    else if (e && state.mode === 'make') update();
+  });
+
+  function addOwn() {
+    const before = state.wardrobe.length;
+    state.wardrobe = E.sanitizeList(state.wardrobe.concat(edit.colors.map(color => Object.assign({}, edit.item, { color }))));
+    const added = state.wardrobe.length - before;
+    edit.message = added ? `${added > 1 ? 'Añadidas ' + added : 'Añadida'}. Tienes ${state.wardrobe.length} en tu lista.` : 'Ya estaba en tu lista.';
+    edit.changed = edit.changed || added > 0;
+    edit.colors = [];
+    edit.item.pattern = 'liso'; edit.item.color2 = null;
+    save(); renderSheet();
+  }
+
+  /* ---------- Acciones ---------- */
+  const actions = {
+    mode(v) {
+      state.mode = v;
+      if (v === 'make' && !state.results.length) regenerate();
+      update();
+    },
+    ctx(v, el) { state.ctx[el.dataset.key] = v; changed(); bump(); },
+    edit(v, el) { openSheet(el.dataset.slot, 'outfit'); },
+    want() {
+      const free = E.SLOTS.find(s => !state.locked[s.id]);
+      openSheet(null, 'wanted');
+      if (free && free.id !== edit.slot) actions['s-slot'](free.id);
+    },
+    lock(v, el) {
+      const s = el.dataset.slot;
+      if (state.locked[s]) delete state.locked[s];
+      else state.locked[s] = Object.assign({}, current()[s]);
+      update(); /* fijar no cambia la propuesta actual */
+    },
+    unlock(v, el) { delete state.locked[el.dataset.slot]; changed(); },
+    fix() {
+      const undo = snapshot(), removed = fix.slots;
+      if (state.mode === 'check') state.outfit = fix.outfit;
+      else {
+        state.results[state.index] = fix.outfit;
+        if (removed) release(removed);
+      }
+      update(); bump();
+      toast(!removed ? 'Prenda añadida' : removed.length > 1 ? 'Prendas quitadas' : 'Prenda quitada', undo);
+    },
+    swap(v, el) {
+      const t = swaps[+el.dataset.i], undo = snapshot();
+      state.outfit = t.outfit;
+      update(); bump();
+      toast('Cambio aplicado', undo);
+    },
+    'palette-all'() { state.palette = 'todos'; changed(); bump(); },
+    apply(v, el) {
+      const t = tips[+el.dataset.i], undo = snapshot();
+      if (state.mode === 'check') state.outfit = t.outfit;
+      else state.results[state.index] = t.outfit;
+      update(); bump();
+      toast('Cambio aplicado', undo);
+    },
+    another() { another(); },
+    use() {
+      const undo = snapshot();
+      state.outfit = JSON.parse(JSON.stringify(current()));
+      state.mode = 'check';
+      update(); window.scrollTo(0, 0);
+      toast('Conjunto listo para retocar', undo);
+    },
+    source(v) {
+      if (v === state.source) return;
+      state.source = v; changed();
+    },
+    'own-add'() { openSheet(null, 'own'); },
+    'own-see'() { $('own-block').scrollIntoView({ behavior: 'smooth' }); },
+    'own-lock'(v) {
+      const it = state.wardrobe[+v], slot = E.TYPES[it.type].slot;
+      if (sameItem(state.locked[slot], it)) delete state.locked[slot];
+      else state.locked[slot] = Object.assign({}, it);
+      changed(); bump();
+    },
+    'own-remove'(v) {
+      const undo = snapshot(), it = state.wardrobe.splice(+v, 1)[0], slot = E.TYPES[it.type].slot;
+      if (sameItem(state.locked[slot], it)) delete state.locked[slot];
+      changed();
+      toast(`${shortName(it.type)}: fuera de tu lista`, undo);
+    },
+    'own-clear'() {
+      clearTimeout(emptyTimer);
+      if (!emptyArmed) {
+        emptyArmed = true; render();
+        emptyTimer = setTimeout(() => { emptyArmed = false; render(); }, 4000);
+        return;
+      }
+      emptyArmed = false;
+      const undo = snapshot();
+      for (const s in state.locked) if (owned(state.locked[s])) delete state.locked[s];
+      state.wardrobe = [];
+      changed();
+      toast('Lista vaciada', undo);
+    },
+    's-slot'(v) {
+      edit.slot = v;
+      const kept = edit.target === 'wanted' && state.locked[v];
+      edit.existed = !!kept;
+      edit.colored = false;
+      edit.colors = []; edit.message = '';
+      edit.item = kept ? Object.assign({}, kept) : newItem(v);
+      renderSheet();
+    },
+    's-type'(v) {
+      const t = E.TYPES[v];
+      edit.item.type = v;
+      edit.message = '';
+      if (!t.p.includes(edit.item.pattern)) { edit.item.pattern = 'liso'; edit.item.color2 = null; }
+      /* Una prenda recién añadida adopta un color habitual de su tipo. */
+      if (!edit.existed && !edit.colored) edit.item.color = E.HEX[t.c[0]];
+      commit(); renderSheet();
+    },
+    's-color'(v) {
+      edit.colored = true;
+      if (edit.target === 'own') {
+        toggle(edit.colors, v); edit.message = '';
+        if (edit.colors.length) edit.item.color = edit.colors[edit.colors.length - 1];
+        renderSheet();
+      } else setColor('color', v);
+    },
+    's-color2'(v) { setColor('color2', v); },
+    's-pattern'(v) {
+      edit.item.pattern = v;
+      if (v === 'liso') edit.item.color2 = null;
+      commit(); renderSheet();
+    },
+    remove() {
+      const undo = snapshot(), slot = edit.slot, name = shortName(edit.item.type);
+      delete current()[slot];
+      if (state.mode === 'make') release([slot]);
+      closeSheet(); update();
+      toast(`${name}: quitado`, undo);
+    },
+    done() {
+      if (edit.target === 'own') addOwn();
+      else if (edit.target === 'wanted') {
+        state.locked[edit.slot] = Object.assign({}, edit.item);
+        closeSheet(); changed(); bump();
+      } else closeSheet();
+    },
+    cancel() { closeSheet(); },
+    'f-color'(v) { toggle(state.filters.colors, v); changed(); },
+    'f-type'(v) { toggle(state.filters.excluded, v); changed(); },
+    'f-layer'(v, el) { state.filters[el.dataset.key] = v; changed(); },
+    'f-bool'(v, el) { state.filters[el.dataset.key] = v === 'si'; changed(); },
+    'f-clear'() { state.filters = noFilters(); changed(); }
+  };
+  function toggle(list, v) { const i = list.indexOf(v); if (i < 0) list.push(v); else list.splice(i, 1); }
+
+  document.addEventListener('click', ev => {
+    const el = ev.target.closest('[data-act]');
+    if (el) {
+      const focus = el.dataset.act + '|' + (el.dataset.value || '') + '|' + (el.dataset.key || '') + '|' + (el.dataset.slot || '');
+      actions[el.dataset.act](el.dataset.value, el);
+      /* Al repintar se conserva el foco del teclado. */
+      if (!el.isConnected) {
+        const [act, value, key, slot] = focus.split('|');
+        const next = [...document.querySelectorAll(`[data-act="${act}"]`)].find(n => (n.dataset.value || '') === value && (n.dataset.key || '') === key && (n.dataset.slot || '') === slot);
+        if (next) next.focus({ preventScroll: true });
+      }
+    } else if (ev.target === sheet) closeSheet(); /* toque fuera de la hoja */
+  });
+
+  $('occasion').innerHTML = Object.entries(E.OCCASIONS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+  $('occasion').addEventListener('change', ev => { state.ctx.occasion = ev.target.value; changed(); bump(); });
+  $('palette').innerHTML = Object.entries(E.PALETTES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  $('palette').addEventListener('change', ev => { state.palette = ev.target.value; changed(); bump(); });
+  $('version').textContent = 'Versión ' + VERSION;
+  for (const [id, key] of [['custom', 'color'], ['custom2', 'color2']]) {
+    const handler = ev => {
+      if (!edit) return;
+      if (edit.target === 'own' && key === 'color') {
+        /* Solo al confirmar: mientras se arrastra el selector no se acumulan colores. */
+        if (ev.type !== 'change') return;
+        const hex = ev.target.value.toLowerCase();
+        if (!edit.colors.includes(hex)) edit.colors.push(hex);
+        edit.item.color = hex; edit.message = '';
+        renderSheet();
+        return;
+      }
+      if (key === 'color') edit.colored = true;
+      setColor(key, ev.target.value);
+    };
+    $(id).addEventListener('input', handler);
+    $(id).addEventListener('change', handler);
+  }
+  $('f-custom-add').addEventListener('click', () => {
+    const v = $('f-custom').value.toLowerCase();
+    if (!state.filters.colors.includes(v)) { state.filters.colors.push(v); changed(); }
+  });
+
+  if (state.mode === 'make' && !state.results.length) regenerate();
+  render();
+
+  /* ---------- Funcionamiento sin conexión ---------- */
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* la app funciona igual con conexión */ });
+  }
+})();
+</script>
+</body>
+</html>
