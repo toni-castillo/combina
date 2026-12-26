@@ -1506,7 +1506,7 @@ footer { margin-top: 28px; text-align: center; color: var(--soft); font-size: 12
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const KEY = 'combina:v1';
-  const VERSION = '1.5'; /* súbela también en sw.js y en el historial del README */
+  const VERSION = '1.5.1'; /* súbela también en sw.js y en el historial del README */
   const LOCK = closed => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="${closed ? 'M8 11V8a4 4 0 0 1 8 0v3' : 'M8 11V8a4 4 0 0 1 7.6-1.7'}"/></svg>`;
 
   /* ---------- Estado ---------- */
@@ -1590,8 +1590,13 @@ footer { margin-top: 28px; text-align: center; color: var(--soft); font-size: 12
   }
 
   /* ---------- Piezas de interfaz ---------- */
-  const describe = it => E.colorName(it.color).replace(/^./, c => c.toUpperCase())
-    + (it.pattern === 'liso' ? '' : ', ' + E.PATTERNS[it.pattern].toLowerCase());
+  /* En rayas y cuadros se nombran los dos colores: «Azul marino y blanco, cuadros». */
+  const describe = it => {
+    const first = E.colorName(it.color);
+    const second = it.pattern === 'liso' ? null : E.colorName(it.color2 || E.autoColor2(it.color)).replace(/^./, c => c.toLowerCase());
+    return (second && second !== first ? `${first} y ${second}` : first).replace(/^./, c => c.toUpperCase())
+      + (it.pattern === 'liso' ? '' : ', ' + E.PATTERNS[it.pattern].toLowerCase());
+  };
   const shortName = t => E.TYPES[t].name;
 
   function segmented(id, options, value, action, key) {

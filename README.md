@@ -42,6 +42,9 @@ Los colores se definen en `GROUP` y `CAPSULE`, dentro del script `motor`.
 
 Formato `principal.función`, con un tercer número para correcciones. La versión aparece al pie de la app.
 
+### 1.5.1
+- En prendas de rayas o cuadros, la descripción nombra los dos colores («Azul marino y blanco, cuadros») en la hoja de edición, en la lista de prendas, en las sugerencias y en las etiquetas de accesibilidad.
+
 ### 1.5
 - Con nota por debajo de 60, el veredicto dice por qué: «Poco adecuado» o «No es adecuado» si falla la ocasión, «Flojo» o «No combina» si falla el color o los estampados, y ambos si fallan los dos. La puntuación no cambia.
 
