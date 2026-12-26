@@ -353,7 +353,8 @@ footer { margin-top: 28px; text-align: center; color: var(--soft); font-size: 12
    otro proyecto: expone `CombinaEngine` (navegador) o module.exports.
 
    API
-     evaluate(outfit, ctx)        -> { total, verdict, level, categories, findings }
+     evaluate(outfit, ctx)        -> { total, verdict, level, kind?, categories, findings }
+                                     kind (solo si total < 60): 'ocasion' | 'combinacion' | 'ambos'
      suggest(outfit, ctx, opts)   -> [ { text, why, outfit, total, delta } ]
      generate(ctx, opts)          -> { outfits: [ { outfit, result } ], error, blocked }
      offPalette(outfit, ctx, palette)   -> { slot: 'color' | 'acento' }
@@ -907,6 +908,22 @@ footer { margin-top: 28px; text-align: center; color: var(--soft); font-size: 12
     return ['No combina', 'bad'];
   }
 
+  /* En los dos peores veredictos se dice por qué falla: si la ropa no es adecuada para la ocasión
+     (apartado «Ocasión») o si no combina entre sí (color o estampados). Temperatura no cuenta aquí.
+     Si fallan los dos, manda el más grave; si andan parejos, se dicen ambos. */
+  function problemKind(categories) {
+    const score = id => categories.find(c => c.id === id).score;
+    const occasion = score('formality'), clash = Math.min(score('color'), score('pattern'));
+    if (occasion >= 60 && clash >= 60) return null;
+    if (occasion < 60 && clash < 60) return Math.abs(occasion - clash) <= 15 ? 'ambos' : occasion < clash ? 'ocasion' : 'combinacion';
+    return occasion < 60 ? 'ocasion' : 'combinacion';
+  }
+  function wording(kind, total) {
+    if (kind === 'ocasion') return total >= 40 ? 'Poco adecuado' : 'No es adecuado';
+    if (kind === 'ambos') return total >= 40 ? 'Flojo y poco adecuado' : 'No combina ni es adecuado';
+    return verdictFor(total)[0];
+  }
+
   function evaluate(outfit, ctx) {
     ctx = Object.assign({}, DEFAULT_CTX, ctx);
     const missing = SLOTS.filter(s => s.required && !outfit[s.id]);
@@ -934,7 +951,8 @@ footer { margin-top: 28px; text-align: center; color: var(--soft); font-size: 12
     else if (gravest <= -12) total = Math.min(total, 84);
     findings.sort((x, y) => (x.points < 0 ? 0 : 1) - (y.points < 0 ? 0 : 1) || (x.points < 0 ? x.points - y.points : y.points - x.points));
     const [verdict, level] = verdictFor(total);
-    return { total, raw, verdict, level, categories, findings };
+    const kind = total < 60 ? problemKind(categories) : null;
+    return Object.assign({ total, raw, verdict, level, categories, findings }, kind ? { kind, verdict: wording(kind, total) } : {});
   }
 
   const ARTICLE = { el: 'un', la: 'una', los: 'unos', las: 'unas' };
@@ -1488,7 +1506,7 @@ footer { margin-top: 28px; text-align: center; color: var(--soft); font-size: 12
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const KEY = 'combina:v1';
-  const VERSION = '1.4.2'; /* súbela también en sw.js y en el historial del README */
+  const VERSION = '1.5'; /* súbela también en sw.js y en el historial del README */
   const LOCK = closed => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="${closed ? 'M8 11V8a4 4 0 0 1 8 0v3' : 'M8 11V8a4 4 0 0 1 7.6-1.7'}"/></svg>`;
 
   /* ---------- Estado ---------- */
@@ -1650,7 +1668,8 @@ footer { margin-top: 28px; text-align: center; color: var(--soft); font-size: 12
       score.textContent = result.total;
       score.className = 'score ' + result.level;
       $('verdict').className = 'verdict ' + result.level;
-      $('verdict').innerHTML = `${result.verdict}<small>${check ? (outside ? `${outside > 1 ? outside + ' prendas' : '1 prenda'} fuera de tu paleta` : 'Toca una prenda para cambiarla') : state.results.length > 1 ? `Propuesta ${state.index + 1} de ${state.results.length}` : 'Propuesta'}</small>`;
+      const forWhat = result.kind === 'ocasion' || result.kind === 'ambos' ? `Para ${E.OCCASIONS[state.ctx.occasion].phrase} · ` : '';
+      $('verdict').innerHTML = `${result.verdict}<small>${forWhat}${check ? (outside ? `${outside > 1 ? outside + ' prendas' : '1 prenda'} fuera de tu paleta` : 'Toca una prenda para cambiarla') : state.results.length > 1 ? `Propuesta ${state.index + 1} de ${state.results.length}` : 'Propuesta'}</small>`;
       $('stage').innerHTML = stage(outfit);
       $('items').innerHTML = rows(outfit, !check, off);
       $('reasons').innerHTML = reasons(result);

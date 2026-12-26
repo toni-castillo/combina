@@ -459,4 +459,35 @@ test('las sugerencias no meten nada que sobre', () => {
   }
 });
 
+/* ---------- Veredicto: por qué falla ---------- */
+test('si falla la ocasión, el veredicto dice que no es adecuado', () => {
+  const sports = outfit(['camisa', 'blanco'], ['shorts', 'gris'], ['zapatillas', 'blanco']);
+  const r = E.evaluate(sports, { occasion: 'formal', temp: 'templado' });
+  assert.strictEqual(r.kind, 'ocasion'); assert.strictEqual(r.verdict, 'No es adecuado');
+  const mild = E.evaluate(Object.assign({}, light, { outer: item('americana', 'marino') }), { occasion: 'deporte', temp: 'templado' });
+  assert.strictEqual(mild.kind, 'ocasion'); assert(['Poco adecuado', 'No es adecuado'].includes(mild.verdict));
+});
+test('si falla el color, sigue diciendo que no combina', () => {
+  const clash = outfit(['camiseta', 'amarillo'], ['chinos', 'morado'], ['zapatillas', 'rojo']);
+  const r = E.evaluate(clash, { occasion: 'diario', temp: 'templado' });
+  assert.strictEqual(r.kind, 'combinacion'); assert.strictEqual(r.verdict, 'No combina');
+});
+test('si fallan los dos a la par, lo dice', () => {
+  const both = Object.assign(outfit(['camiseta', 'amarillo'], ['shorts', 'morado'], ['sandalias', 'rojo']),
+    { outer: item('americana', 'naranja', 'cuadros'), mid: item('jersey', 'rosa', 'rayas') });
+  const r = E.evaluate(both, { occasion: 'formal', temp: 'templado' });
+  assert.strictEqual(r.kind, 'ambos'); assert.strictEqual(r.verdict, 'No combina ni es adecuado');
+});
+test('con nota de 60 o más no hay motivo y las etiquetas buenas no cambian', () => {
+  for (const o of [light, wear({ outer: item('abrigo', 'marino') })]) {
+    const r = E.evaluate(o, { occasion: 'diario', temp: 'templado' });
+    assert(r.total >= 60 && r.kind === undefined);
+    assert(['Combina muy bien', 'Combina', 'Pasa, con reservas'].includes(r.verdict));
+  }
+});
+test('la temperatura sola no se llama inadecuada', () => {
+  const r = E.evaluate(outfit(['cuelloalto', 'negro'], ['chinos', 'beige'], ['sandalias', 'marron']), { occasion: 'diario', temp: 'frio' });
+  assert(r.kind !== 'ocasion' || r.categories.find(c => c.id === 'formality').score < 60);
+});
+
 console.log(`${passed} pruebas superadas${process.exitCode ? ', con fallos' : ''}`);

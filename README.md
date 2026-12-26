@@ -42,6 +42,9 @@ Los colores se definen en `GROUP` y `CAPSULE`, dentro del script `motor`.
 
 Formato `principal.función`, con un tercer número para correcciones. La versión aparece al pie de la app.
 
+### 1.5
+- Con nota por debajo de 60, el veredicto dice por qué: «Poco adecuado» o «No es adecuado» si falla la ocasión, «Flojo» o «No combina» si falla el color o los estampados, y ambos si fallan los dos. La puntuación no cambia.
+
 ### 1.4.2
 - Aviso de copyright y licencia (todos los derechos reservados), `noindex` y `robots.txt`. Sin cambios de funcionamiento.
 
@@ -133,6 +136,8 @@ Si publicas cambios, la app instalada los muestra en la segunda apertura. Si añ
 - **Con calor o templado**, si sobra una capa intermedia, una prenda exterior, la bufanda o el gorro, ofrece quitarlos. La americana en *Formal* no avisa; con calor en otras ocasiones el aviso es una sugerencia.
 
 El generador evita ambos avisos siempre que puede. Sí restan la ropa base que no va con el tiempo (por ejemplo, un cuello alto con calor o unas sandalias con frío), las prendas ligeras elegidas para el frío y la falta de americana en un evento formal.
+
+Por debajo de 60, el veredicto distingue el motivo: si el apartado «Ocasión» es el que falla, dice «Poco adecuado» (40-59) o «No es adecuado» (menos de 40), y añade para qué ocasión; si fallan el color o los estampados, «Flojo» o «No combina». Si fallan ambos con una diferencia de 15 puntos o menos, dice los dos.
 
 La nota no es una simple media: un apartado muy flojo la arrastra, y con un fallo serio no puede llegar a «Combina muy bien». El estilo (Clásico, Equilibrado, Atrevido) cambia la severidad.
 
