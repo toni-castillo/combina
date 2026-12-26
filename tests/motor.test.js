@@ -422,6 +422,9 @@ test('quitar lo que sobra resuelve el aviso', () => {
   assert(o.outer && o.pocket, 'no modifica el original');
   assert.strictEqual(E.removeSurplus(light, hot), null);
   assert.strictEqual(E.removeSurplus(withCoat, cold), null);
+  /* Con frío nada sobra, ni siquiera una cazadora ligera o una gorra. */
+  for (const x of [{ outer: item('cazadoravaquera', 'vaquero') }, { outer: item('americana', 'marino') }, { head: item('gorra', 'marino') }])
+    assert.strictEqual(E.removeSurplus(wear(x), cold), null);
   assert.strictEqual(E.addLayer(o, ctx), null);
 });
 test('el generador no propone nada que sobre', () => {

@@ -9,7 +9,7 @@ En **¿Qué me pongo?**, la opción *Con lo que tengo* propone conjuntos usando 
 - Si no has añadido ninguna parte de arriba, pantalón o calzado, lo completa con una sugerencia marcada como *No está en tu lista*. Las capas y complementos solo salen de tu lista.
 - El candado de cada prenda obliga a llevarla.
 - Las mejoras sugeridas también salen de tu lista.
-- La lista se guarda en el navegador de cada dispositivo. No se sincroniza, y se pierde si borras los datos del sitio.
+- La lista se guarda en el navegador de cada dispositivo. No se sincroniza, y se pierde si borras los datos del sitio. Para no perderla, usa la copia de seguridad (más abajo).
 
 ## Paleta
 
@@ -38,9 +38,20 @@ El selector **Paleta** es independiente del estilo: *Todos* (por defecto), *Mi c
 
 Los colores se definen en `GROUP` y `CAPSULE`, dentro del script `motor`.
 
+## Copia de seguridad
+
+En **Opciones avanzadas → Copia de seguridad**:
+
+- **Guardar copia:** descarga `combina-copia-AAAA-MM-DD.json` (en Android, en Descargas) con la lista de prendas, la paleta, el estilo, la ocasión, la temperatura y los filtros. Es texto plano, sin cifrar: trátalo como un documento personal.
+- **Restaurar copia:** eliges el archivo, la app comprueba que es de Combina (si no, no cambia nada), te dice cuántas prendas trae y, al confirmar, **sustituye** lo que tienes ahora. No mezcla. Se puede deshacer. Las copias de versiones anteriores se cargan igual: lo que falte se rellena con valores por defecto.
+- No es automática ni se sincroniza. Los datos están ligados a la dirección de la web y al navegador: si cambias de dirección, de navegador o de móvil, empiezas vacío hasta que restaures una copia. Guarda una antes de cambiar, y guárdala también fuera del móvil (Drive, correo).
+
 ## Versiones
 
 Formato `principal.función`, con un tercer número para correcciones. La versión aparece al pie de la app.
+
+### 1.6
+- Copia de seguridad en Opciones avanzadas: «Guardar copia» descarga un archivo `.json` con la lista de prendas, la paleta, el estilo, la ocasión, la temperatura y los filtros; «Restaurar copia» lo carga, sustituyendo lo actual, con confirmación previa y deshacer.
 
 ### 1.5.1
 - En prendas de rayas o cuadros, la descripción nombra los dos colores («Azul marino y blanco, cuadros») en la hoja de edición, en la lista de prendas, en las sugerencias y en las etiquetas de accesibilidad.
@@ -96,8 +107,14 @@ Para usarla sin conexión basta con haberla abierto una vez con conexión.
 | `LICENSE` | Licencia: solo uso personal, todos los derechos reservados |
 | `robots.txt` | Pide a los buscadores que no la indexen |
 | `tests/motor.test.js` | Pruebas del motor (`node tests/motor.test.js`) |
+| `tests/navegador/` | Pruebas de la pantalla en un móvil Android simulado (Playwright) |
 
 Abrir `index.html` directamente desde el disco también funciona (sin la parte instalable).
+
+## Pruebas
+
+- **Motor:** `node tests/motor.test.js`.
+- **Pantalla:** `python3 tests/navegador/correr_todo.py` lanza también las del motor y todas las de navegador (evaluador, generador, «Con lo que tengo», paleta, avisos de frío y de calor, veredicto, descripciones, copia de seguridad y funcionamiento sin conexión). Necesita `pip install playwright` y `playwright install chromium`. Las capturas se guardan en la carpeta indicada en la variable `CAPTURAS`.
 
 ## Cómo modificarla
 
