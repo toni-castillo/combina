@@ -120,6 +120,7 @@ section.block > h2 { margin-bottom: 8px; }
 .track i { display: block; height: 100%; border-radius: 9px; background: currentColor; transition: width .25s; }
 .bar output { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .bar.flag { grid-template-columns: 98px 1fr auto; }
+.track.empty { background: repeating-linear-gradient(90deg, var(--bg) 0 6px, transparent 6px 10px); }
 .bar.flag output { font-size: 13px; white-space: nowrap; color: #6e4b00; }
 
 .reasons { list-style: none; background: var(--surface); border-radius: var(--r); margin-top: 8px; }
@@ -1528,7 +1529,7 @@ footer { margin-top: 28px; text-align: center; color: var(--soft); font-size: 12
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const KEY = 'combina:v1';
-  const VERSION = '1.6'; /* súbela también en sw.js y en el historial del README */
+  const VERSION = '1.6.1'; /* súbela también en sw.js y en el historial del README */
   const LOCK = closed => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="${closed ? 'M8 11V8a4 4 0 0 1 8 0v3' : 'M8 11V8a4 4 0 0 1 7.6-1.7'}"/></svg>`;
 
   /* ---------- Estado ---------- */
@@ -1663,12 +1664,15 @@ footer { margin-top: 28px; text-align: center; color: var(--soft); font-size: 12
       return `<li><i class="mark ${level}" aria-hidden="true">${f.points < 0 ? '!' : '✓'}</i><span><span class="sr">${f.points < 0 ? 'A mejorar: ' : 'A favor: '}</span>${esc(f.text)}</span></li>`;
     }).join('');
   }
-  /* Si hay aviso por el tiempo, la barra de temperatura lo dice: un 100 a secas confundiría. */
+  /* Con aviso por el tiempo la barra de temperatura no da cifra: puntuaría solo lo que llevas puesto
+     y un número alto junto a un problema confunde. Dice qué pasa, en ámbar y sin barra. */
   const bars = (result, notice) => result.categories.map(c => {
-    const flagged = notice && c.id === 'season';
-    const level = c.score < 60 ? 'bad' : c.score < 80 || flagged ? 'mid' : 'good';
-    const value = !flagged ? c.score : c.score < 100 ? `${c.score} · ver aviso` : 'ver aviso';
-    return `<div class="bar${flagged ? ' flag' : ''}"><span>${c.name}</span><span class="track ${level}"><i style="width:${c.score}%"></i></span><output>${value}</output></div>`;
+    if (notice && c.id === 'season') {
+      const what = notice.id === 'sobra' ? 'Sobra ropa' : 'Falta abrigo';
+      return `<div class="bar flag"><span>${c.name}</span><span class="track empty"></span><output>${what}</output></div>`;
+    }
+    const level = c.score < 60 ? 'bad' : c.score < 80 ? 'mid' : 'good';
+    return `<div class="bar"><span>${c.name}</span><span class="track ${level}"><i style="width:${c.score}%"></i></span><output>${c.score}</output></div>`;
   }).join('');
 
   let tips = [], swaps = [], fix = null;

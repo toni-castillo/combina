@@ -50,6 +50,10 @@ En **Opciones avanzadas → Copia de seguridad**:
 
 Formato `principal.función`, con un tercer número para correcciones. La versión aparece al pie de la app.
 
+### 1.6.1
+
+- Con un aviso por el tiempo (falta abrigo o sobra ropa), la barra de Temperatura ya no muestra una cifra: dice «Falta abrigo» o «Sobra ropa». Antes un 96 junto a un aviso resultaba confuso.
+
 ### 1.6
 - Copia de seguridad en Opciones avanzadas: «Guardar copia» descarga un archivo `.json` con la lista de prendas, la paleta, el estilo, la ocasión, la temperatura y los filtros; «Restaurar copia» lo carga, sustituyendo lo actual, con confirmación previa y deshacer.
 

@@ -11,6 +11,7 @@ async def main(s):
     s.ok(await s.visible('#warn') and 'abrigo' in await s.text('#warn-text'), 'frío sin capas: aviso → ' + await s.text('#warn'))
     ids = await pg.evaluate("()=>{" + SEED + "return E.evaluate({" + BASE + "},{occasion:'diario',temp:'frio'}).findings.map(f=>f.id)}")
     s.ok(not any(i in ids for i in ('sin-capas', 'sin-abrigo')), 'la falta de abrigo no es un motivo de la nota: ' + str(ids))
+    b = (await s.text('#bars')).replace('\n', ' '); s.ok('Temperatura | Falta abrigo' in b, 'la barra de Temperatura dice «Falta abrigo», sin cifra: ' + b)
     s.ok(await s.text('#fix') == 'Añadir' and 'Mejor opción' in await s.text('#warn-help'), 'ofrece la mejor opción')
     await s.tap('#fix'); await s.wait(250)
     st = await s.state(); s.ok(('outer' in st['outfit']) or ('mid' in st['outfit']), 'el botón añade una prenda de abrigo: ' + str({k: v['type'] for k, v in st['outfit'].items()}))

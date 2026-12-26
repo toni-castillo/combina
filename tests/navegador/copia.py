@@ -20,7 +20,7 @@ async def main():
     async with pg.expect_download() as d: await pg.tap('[data-act=b-export]')
     dl=await d.value; path=os.path.join(T,'copia.json'); await dl.save_as(path); data=json.load(open(path))
     ok(dl.suggested_filename.startswith('combina-copia-') and dl.suggested_filename.endswith('.json'),'nombre: '+dl.suggested_filename)
-    ok(data['app']=='combina' and data['formato']==1 and data['version']=='1.6' and set(data['data'])=={'ctx','source','palette','filters','wardrobe'},'contenido: '+str(sorted(data['data'])))
+    ok(data['app']=='combina' and data['formato']==1 and data['version']=='1.6.1' and set(data['data'])=={'ctx','source','palette','filters','wardrobe'},'contenido: '+str(sorted(data['data'])))
     ok(len(data['data']['wardrobe'])==6 and 'results' not in data['data'] and 'outfit' not in data['data'],'6 prendas, sin propuestas ni conjunto')
     ok('Copia guardada' in await pg.inner_text('#backup-msg'),'mensaje: '+await pg.inner_text('#backup-msg'))
     # móvil nuevo: datos vacíos
@@ -28,7 +28,7 @@ async def main():
     ok((await st())['wardrobe']==[] if await pg.evaluate("!!localStorage['combina:v1']") else True,'datos vacíos')
     async def pick(f): await pg.set_input_files('#backup-file',f); await pg.wait_for_timeout(250)
     await pick(path)
-    ask=await pg.inner_text('#backup-ask-text'); ok(await pg.is_visible('#backup-ask') and '6 prendas' in ask and 'versión 1.6' in ask,'pregunta: '+ask)
+    ask=await pg.inner_text('#backup-ask-text'); ok(await pg.is_visible('#backup-ask') and '6 prendas' in ask and 'versión 1.6.1' in ask,'pregunta: '+ask)
     await pg.tap('[data-act=b-cancel]'); s=await st(); ok(not await pg.is_visible('#backup-ask') and s['wardrobe']==[],'cancelar no cambia nada')
     await pick(path); await pg.tap('[data-act=b-apply]'); await pg.wait_for_timeout(300); s=await st()
     same=all(s[k]==orig[k] for k in ['wardrobe','palette','source','ctx','filters'])

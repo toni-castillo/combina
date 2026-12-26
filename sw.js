@@ -3,7 +3,7 @@
    en segundo plano (una versión nueva se ve en la siguiente apertura).
    CACHE lleva el número de versión de la app. */
 const PREFIX = 'combina-';
-const CACHE = PREFIX + '1.6';
+const CACHE = PREFIX + '1.6.1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 
 self.addEventListener('install', event => {
